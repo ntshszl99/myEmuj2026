@@ -825,16 +825,27 @@
             });
         }
 
-        // Optional Helper to keep UI refresh clean and out of repeated code blocks
+        // Refresh the report data without triggering the Search button's date-range toast.
         function refreshActiveView() {
+            var sdate = localStorage.getItem("selHar") || "";
+            var edate = localStorage.getItem("selHarE") || "";
+
             if ($('#btnSearch').is(':visible')) {
-                $('#btnSearch').click();
+                var kmj = $("#kmuj option:selected").text();
+                var scn = $("#section option:selected").text();
+                listReports(kmj, scn, sdate, edate);
             } else if ($('#btnSearchNormal').is(':visible')) {
-                $('#btnSearchNormal').click();
+                var kmjNormal = localStorage.getItem("kmuj") || "All Departments";
+                var scnNormal = localStorage.getItem("scn") || "";
+                listReports(kmjNormal, scnNormal, sdate, edate);
             } else if ($('#btnSearchEng').is(':visible')) {
-                $('#btnSearchEng').click();
+                var kmjEng = $("#kmujEng option:selected").text();
+                var scnEng = $("#sectionEng option:selected").text();
+                listReports(kmjEng, scnEng, sdate, edate);
             } else if ($('#btnSearchCI').is(':visible')) {
-                $('#btnSearchCI').click();
+                var kmjCI = localStorage.getItem("kmuj") || "";
+                var scnCI = $("#sectionCI option:selected").text();
+                listReports(kmjCI, scnCI, sdate, edate);
             } else {
                 window.location.reload();
             }
