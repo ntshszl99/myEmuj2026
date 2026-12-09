@@ -413,6 +413,7 @@
                                                             <h6>T.H - Not Present</h6>
                                                             <h6>S - Sick</h6>
                                                             <h6>P.H - Public Holiday</h6>
+                                                            <h6>R.L - Replacement Leave</h6>
                                                         </div>
                                                     </div>
                                                     <div class="col-6">
@@ -686,11 +687,12 @@
                     { label: 'TOTAL SICK LEAVE', attKey: 'mc' },
                     { label: 'TOTAL ABSENT', attKey: 'ab' },
                     { label: 'TOTAL COMPASSIONATE LEAVE', attKey: 'cs' },
-                    { label: 'TOTAL PUBLIC HOLIDAY', attKey: 'ph' }
+                    { label: 'TOTAL PUBLIC HOLIDAY', attKey: 'ph' },
+                    { label: 'TOTAL REPLACEMENT LEAVE', attKey: 'rl' }
                 ];
 
                 if (typeof attStats === 'undefined') {
-                    window.attStats = { valid: [], al: [], mc: [], ab: [], cs: [], ph: [] };
+                    window.attStats = { valid: [], al: [], mc: [], ab: [], cs: [], ph: [], rl: [] };
                 }
                 if (typeof workStats === 'undefined') {
                     window.workStats = {};
@@ -719,7 +721,7 @@
                         return;
                     }
 
-                    let counts = { valid: 0, al: 0, mc: 0, ab: 0, cs: 0, ph: 0 };
+                    let counts = { valid: 0, al: 0, mc: 0, ab: 0, cs: 0, ph: 0, rl: 0 };
                     $table.find('tbody tr').not('.summary-row').each(function () {
                         const attBtn = $(this).find('td').eq(colIndex).find('.attendance-toggle');
                         if (attBtn.length > 0) {
@@ -798,6 +800,7 @@
                     else if (oldType === 'mc') { newType = 'ab'; newDisplay = 'TH'; }
                     else if (oldType === 'ab') { newType = 'cs'; newDisplay = 'CE'; }
                     else if (oldType === 'cs') { newType = 'ph'; newDisplay = 'PH'; }
+                    else if (oldType === 'ph') { newType = 'rl'; newDisplay = 'RL'; }
                     else { newType = 'valid'; newDisplay = ''; }
 
                     $btn.data('leavetype', newType);
@@ -918,7 +921,7 @@
                     code = "";
                 }
 
-                let rptCode = $btn.data('workname');
+                let rptCode = $btn.data('rptcode');
 
                 if (!date) return;
 
@@ -938,6 +941,7 @@
                     individualWorkPlans.push({
                         StaffNo: String(staffNo),
                         Date: String(date),
+                        RptCode: String(rptCode || ''),
                         PlanCode: String(code), 
                         UpdBy: String(userId)
                     });
@@ -1275,7 +1279,7 @@
                     }
                     headerRow2.push('Remarks');
 
-                    let attStats = { valid: Array(7).fill(0), al: Array(7).fill(0), mc: Array(7).fill(0), ab: Array(7).fill(0), cs: Array(7).fill(0), ph: Array(7).fill(0) };
+                    let attStats = { valid: Array(7).fill(0), al: Array(7).fill(0), mc: Array(7).fill(0), ab: Array(7).fill(0), cs: Array(7).fill(0), ph: Array(7).fill(0), rl: Array(7).fill(0) };
                     let workStats = {};
                     uniquework_name.forEach(name => { workStats[name] = { dp: Array(7).fill(0), up: Array(7).fill(0) }; });
                     let dailyAdditionalMap = {};
@@ -1308,6 +1312,7 @@
                                 Nama: item.Nama || item.NAMA,
                                 JobDesc: item.JobDesc || item.JOBDESC,
                                 work_data: {},
+                                work_rpt_codes: {},
                                 attendance_data: {}
                             };
                         }
@@ -1317,17 +1322,16 @@
 
                         if (!acc[empId].work_data[workName]) {
                             acc[empId].work_data[workName] = {};
+                            acc[empId].work_rpt_codes[workName] = {};
                         }
 
                         let rawCodeVal = item.work_plan_type_code !== undefined ? item.work_plan_type_code : item.Work_Plan_Type_Code;
                         let rawCode = (rawCodeVal === null || rawCodeVal === undefined) ? "pl" : String(rawCodeVal).toLowerCase().trim();
                         if (rawCode === "") rawCode = "pl";
                         acc[empId].work_data[workName][dateKey] = rawCode;
+                        acc[empId].work_rpt_codes[workName][dateKey] = item.rpt_code || item.Rpt_Code || item.RptCode;
 
                         if (dayIndex >= 0 && dayIndex < 7) {
-                            if (rawCode === "dp" || rawCode === "up") {
-                                if (workStats[workName]) workStats[workName][rawCode][dayIndex]++;
-                            }
                             if (!trackedDailyAttendance[trackingKey]) {
                                 const l = rawLeave ? String(rawLeave).toLowerCase().trim() : "valid";
 
@@ -1341,6 +1345,8 @@
                                     attStats.cs[dayIndex]++;
                                 } else if (l === "ph") {
                                     attStats.ph[dayIndex]++;
+                                } else if (l === "rl") {
+                                    attStats.rl[dayIndex]++;
                                 } else {
                                     attStats.valid[dayIndex]++;
                                 }
@@ -1350,6 +1356,18 @@
                         }
                         return acc;
                     }, {});
+
+                    Object.keys(groupedData).forEach(staffNo => {
+                        Object.keys(groupedData[staffNo].work_data).forEach(workName => {
+                            for (let i = 0; i < 7; i++) {
+                                const dateKey = moment(startDate).add(i, 'days').format('YYYY-MM-DD');
+                                const planCode = groupedData[staffNo].work_data[workName][dateKey];
+                                if ((planCode === 'dp' || planCode === 'up') && workStats[workName]) {
+                                    workStats[workName][planCode][i]++;
+                                }
+                            }
+                        });
+                    });
 
                     let tbodyHtml = '';
                     for (let staffNo in groupedData) {
@@ -1381,6 +1399,9 @@
                                 } else if (leave === "ph") {
                                     displayValue = "PH";
                                     leaveTypeTracking = "ph";
+                                } else if (leave === "rl") {
+                                    displayValue = "RL";
+                                    leaveTypeTracking = "rl";
                                 } else if (leave === "ca") {
                                     displayValue = "CA";
                                     leaveTypeTracking = "valid";
@@ -1410,10 +1431,11 @@
                                 let d = moment(startDate).add(i, 'days').format('YYYY-MM-DD');
                                 if (groupedData[staffNo].work_data[wn] && groupedData[staffNo].work_data[wn].hasOwnProperty(d)) {
                                     let currentCodeVal = groupedData[staffNo].work_data[wn][d];
+                                    let reportCode = groupedData[staffNo].work_rpt_codes[wn][d];
                                     let iconClass = "fa-minus fa-rotate-90";
                                     if (currentCodeVal === "dp") iconClass = "fa-plus";
                                     else if (currentCodeVal === "up") iconClass = "fa-minus";
-                                    tbodyHtml += `<td><a class="btn workplan-toggle" data-emplid="${staffNo}" data-date="${d}" data-workname="${wn}" data-code="${currentCodeVal}"><i class="fa ${iconClass}"></i></a></td>`;
+                                    tbodyHtml += `<td><a class="btn workplan-toggle" data-emplid="${staffNo}" data-date="${d}" data-workname="${wn}" data-rptcode="${reportCode}" data-code="${currentCodeVal}"><i class="fa ${iconClass}"></i></a></td>`;
                                 } else {
                                     tbodyHtml += `<td style="background-color: #f9f9f9; pointer-events: none;"></td>`;
                                 }
@@ -1431,7 +1453,9 @@
                         { label: 'TOTAL YEARLY LEAVE', attKey: 'al', type: 'leave' },
                         { label: 'TOTAL SICK LEAVE', attKey: 'mc', type: 'leave' },
                         { label: 'TOTAL ABSENT', attKey: 'ab', type: 'leave' },
-                        { label: 'TOTAL CUTI EHSAN', attKey: 'cs', type: 'leave' }
+                        { label: 'TOTAL CUTI EHSAN', attKey: 'cs', type: 'leave' },
+                        { label: 'TOTAL PUBLIC HOLIDAY', attKey: 'ph', type: 'leave' },
+                        { label: 'TOTAL REPLACEMENT LEAVE', attKey: 'rl', type: 'leave' }
                     ];
 
                     footerMapping.forEach(rowConfig => {
@@ -1503,14 +1527,14 @@
                     $('#forceWhiteTableLayout').remove();
                     $('head').append(whiteRowStylePatch);
 
-                    function getFooterDataArray() {
+                    function getFooterDataArray(tableSelector) {
                         let rows = [];
                         footerMapping.forEach(rowConfig => {
                             let fullRow = [rowConfig.label, '', ''];
 
                             for (let i = 0; i < 7; i++) {
-                                let val = attStats[rowConfig.attKey][i] || 0;
-                                let exportAttVal = (rowConfig.label === 'TOTAL ATTENDANCE') ? '' : (val === 0 ? '' : String(val));
+                                let val = $(tableSelector).find(`.summary-att-cell[data-day="${i}"][data-key="${rowConfig.attKey}"]`).text().trim();
+                                let exportAttVal = (rowConfig.label === 'TOTAL ATTENDANCE') ? '' : val;
                                 fullRow.push(exportAttVal);
                             }
 
@@ -1732,7 +1756,7 @@
                                             });
 
                                             let currentExcelRow = (finalBodyRowIdx - (footerMappingLen + 1)) + 1;
-                                            let footerRowsData = typeof getFooterDataArray === 'function' ? getFooterDataArray() : [];
+                                            let footerRowsData = typeof getFooterDataArray === 'function' ? getFooterDataArray(id) : [];
                                             let summaryMergeRows = [];
 
                                             footerRowsData.forEach((rowArr) => {

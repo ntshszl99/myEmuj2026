@@ -334,7 +334,7 @@ namespace emujv2Api.Model
             SqlStr.Append("LEFT JOIN gang_desc gd ON p.staff_id = LTRIM(RTRIM(gd.staff_no)) ");
             SqlStr.Append("LEFT JOIN staff_leave sl ON p.staff_id = LTRIM(RTRIM(sl.staff_no)) AND a.daily_date = sl.leave_date ");
             SqlStr.Append("LEFT JOIN staff_login h ON h.staff_id = LTRIM(RTRIM(a.upd_user)) ");
-            SqlStr.Append("LEFT JOIN work_plan wp ON p.staff_id = wp.staff_no AND a.daily_date = wp.work_date ");
+            SqlStr.Append("LEFT JOIN work_plan wp ON p.staff_id = wp.staff_no AND a.daily_date = wp.work_date AND p.rpt_code = wp.rpt_code ");
             SqlStr.Append("WHERE a.daily_date >= @MulaTarikh AND a.daily_date <= @AkhirTarikh ");
             SqlStr.Append("  AND c.kmuj_name = @Kmuj AND d.section_name = @Section ");
             SqlStr.Append("  AND ',' + CAST(a.daily_gang AS VARCHAR(50)) + ',' LIKE '%,' + LTRIM(RTRIM(CAST(REPLACE(@Gang, 'Gang', '') AS VARCHAR(50)))) + ',%' ");
@@ -387,7 +387,7 @@ namespace emujv2Api.Model
             SqlStr.Append("LEFT JOIN gang_desc gd ON p.staff_id = LTRIM(RTRIM(gd.staff_no)) ");
             SqlStr.Append("LEFT JOIN staff_leave_plan sl ON p.staff_id = LTRIM(RTRIM(sl.staff_no)) AND a.daily_date = sl.leave_date ");
             SqlStr.Append("LEFT JOIN staff_login h ON h.staff_id = LTRIM(RTRIM(a.upd_user)) ");
-            SqlStr.Append("LEFT JOIN work_plan_plan wp ON p.staff_id = wp.staff_no AND a.daily_date = wp.work_date ");
+            SqlStr.Append("LEFT JOIN work_plan_plan wp ON p.staff_id = wp.staff_no AND a.daily_date = wp.work_date AND p.rpt_code = wp.rpt_code ");
 
             SqlStr.Append("WHERE a.daily_date >= @MulaTarikh AND a.daily_date <= @AkhirTarikh ");
             SqlStr.Append("AND c.kmuj_name = @Kmuj AND d.section_name = @Section ");
@@ -831,7 +831,9 @@ namespace emujv2Api.Model
             SqlStr.Append("      a.daily_gang, ");
             SqlStr.Append("      ISNULL(p.work_dp, 0) AS Work_DP, ");
             SqlStr.Append("      ISNULL(p.work_up, 0) AS Work_UP, ");
-            SqlStr.Append("      ISNULL(p.work_pl, 0) AS Work_PL ");
+            SqlStr.Append("      ISNULL(p.work_pl, 0) AS Work_PL, ");
+            SqlStr.Append("      COALESCE(NULLIF(LTRIM(RTRIM(validator.staff_name)), ''), CAST(a.validated_by AS VARCHAR(50))) AS validated_name, a.validated_at, ");
+            SqlStr.Append("      COALESCE(NULLIF(LTRIM(RTRIM(verifier.staff_name)), ''), CAST(a.verified_by AS VARCHAR(50))) AS verifier_name, a.verified_at ");
             SqlStr.Append(" FROM section d ");
             SqlStr.Append(" INNER JOIN kmuj c ON d.section_kmuj = c.kmuj_value ");
             SqlStr.Append(" INNER JOIN region r ON c.region_id = r.region_id ");
@@ -841,6 +843,8 @@ namespace emujv2Api.Model
             SqlStr.Append("      AND a.daily_date <= @AkhirTarikh ");
             SqlStr.Append(" LEFT JOIN kerja w ON a.daily_worktype = w.id ");
             SqlStr.Append(" LEFT JOIN work_plan_total_pax p ON a.rpt_code = p.rpt_code AND a.daily_date = p.work_date ");
+            SqlStr.Append(" LEFT JOIN staff_login validator ON LTRIM(RTRIM(CAST(a.validated_by AS VARCHAR(50)))) = LTRIM(RTRIM(CAST(validator.staff_id AS VARCHAR(50)))) ");
+            SqlStr.Append(" LEFT JOIN staff_login verifier ON LTRIM(RTRIM(CAST(a.verified_by AS VARCHAR(50)))) = LTRIM(RTRIM(CAST(verifier.staff_id AS VARCHAR(50)))) ");
             SqlStr.Append(" ORDER BY r.region_name DESC, c.kmuj_name ASC, d.section_name ASC, a.daily_date ASC ");
 
             ParamTmp.Add("@MulaTarikh", MulaTarikh);
@@ -1033,7 +1037,7 @@ namespace emujv2Api.Model
 
 
             SqlStr.Append("SELECT ");
-            SqlStr.Append("    a.work_cat_id, a.work_cat_name, b.work_name, c.daily_additional, f.staff_name, wp.rpt_code, m.staff_name AS validated_name, c.validated_at, v.staff_name AS verifier_name, c.verified_at, ");
+            SqlStr.Append("    a.work_cat_id, a.work_cat_name, b.work_name, c.daily_additional, c.daily_timetaken, f.staff_name, wp.rpt_code, m.staff_name AS validated_name, c.validated_at, v.staff_name AS verifier_name, c.verified_at, ");
             SqlStr.Append(string.Join(", ", caseStatements));
             SqlStr.Append(", ");
             SqlStr.Append(sumColumn);
@@ -1041,6 +1045,8 @@ namespace emujv2Api.Model
             SqlStr.Append("LEFT JOIN kerja AS b ON a.work_cat_id = b.work_cat_id ");
             SqlStr.Append("LEFT JOIN daily_form AS c ON b.id = c.daily_worktype ");
             SqlStr.Append("    AND c.daily_date BETWEEN @MulaTarikh AND @AkhirTarikh ");
+            SqlStr.Append("    AND EXISTS (SELECT 1 FROM section AS sectionFilter WHERE sectionFilter.section_val = c.daily_sec AND sectionFilter.section_name = @Section) ");
+            SqlStr.Append("    AND EXISTS (SELECT 1 FROM kmuj AS kmujFilter WHERE kmujFilter.kmuj_value = c.daily_kmuj AND kmujFilter.kmuj_name = @Kmuj) ");
             SqlStr.Append("LEFT JOIN work_plan AS wp ON c.rpt_code = wp.rpt_code ");
             SqlStr.Append("LEFT JOIN section AS d ON d.section_val = c.daily_sec ");
             SqlStr.Append("LEFT JOIN kmuj AS e ON e.kmuj_value = c.daily_kmuj ");
@@ -1048,7 +1054,7 @@ namespace emujv2Api.Model
             SqlStr.Append("LEFT JOIN staff_login AS v ON v.staff_id = c.verified_by ");
             SqlStr.Append("LEFT JOIN staff_login AS m ON m.staff_id = c.validated_by ");
 
-            SqlStr.Append("GROUP BY a.work_cat_id, a.work_cat_name, b.work_name, f.staff_name, c.daily_additional, wp.rpt_code, m.staff_name, v.staff_name, c.validated_at, c.verified_at ");
+            SqlStr.Append("GROUP BY a.work_cat_id, a.work_cat_name, b.work_name, f.staff_name, c.daily_additional, c.daily_timetaken, wp.rpt_code, m.staff_name, v.staff_name, c.validated_at, c.verified_at ");
             SqlStr.Append("ORDER BY CAST(a.work_cat_id AS INT) ASC;");
 
             ParamTmp.Add("@Kmuj", Kmuj);
@@ -1495,7 +1501,11 @@ namespace emujv2Api.Model
             SqlStr.Append("     a.station, ");
             SqlStr.Append("     a.station_point, ");
             SqlStr.Append("     a.daily_additional, ");
-            SqlStr.Append("     a.rpt_code ");
+            SqlStr.Append("     a.rpt_code, ");
+            SqlStr.Append("     COALESCE(NULLIF(LTRIM(RTRIM(validator.staff_name)), ''), CAST(a.validated_by AS VARCHAR(50))) AS validated_name, ");
+            SqlStr.Append("     a.validated_at, ");
+            SqlStr.Append("     COALESCE(NULLIF(LTRIM(RTRIM(verifier.staff_name)), ''), CAST(a.verified_by AS VARCHAR(50))) AS verifier_name, ");
+            SqlStr.Append("     a.verified_at ");
             SqlStr.Append(" FROM ");
             SqlStr.Append("     daily_form AS a ");
             SqlStr.Append("     INNER JOIN region AS b ON a.daily_section = b.region_id ");
@@ -1506,6 +1516,8 @@ namespace emujv2Api.Model
             SqlStr.Append("     INNER JOIN kerja AS f ON a.daily_worktype = f.id ");
             SqlStr.Append("     INNER JOIN condition AS g ON a.daily_condition = g.cond_id ");
             SqlStr.Append("     LEFT JOIN branch_line AS h ON a.branch_details = h.branch_id ");
+            SqlStr.Append("     LEFT JOIN staff_login AS validator ON LTRIM(RTRIM(CAST(a.validated_by AS VARCHAR(50)))) = LTRIM(RTRIM(CAST(validator.staff_id AS VARCHAR(50)))) ");
+            SqlStr.Append("     LEFT JOIN staff_login AS verifier ON LTRIM(RTRIM(CAST(a.verified_by AS VARCHAR(50)))) = LTRIM(RTRIM(CAST(verifier.staff_id AS VARCHAR(50)))) ");
             SqlStr.Append(" WHERE ");
             SqlStr.Append("     a.rpt_code = @RptCode ");
             SqlStr.Append(" ORDER BY ");

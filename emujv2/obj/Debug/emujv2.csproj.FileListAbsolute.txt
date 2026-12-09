@@ -122,3 +122,6 @@ D:\e-MUJ\emujv2\obj\Debug\emujv2.csproj.CoreCompileInputs.cache
 D:\e-MUJ\emujv2\obj\Debug\emujv2.csproj.Up2Date
 D:\e-MUJ\emujv2\obj\Debug\emujv2.dll
 D:\e-MUJ\emujv2\obj\Debug\emujv2.pdb
+D:\e-MUJ\session-state\files\validation-build\web\emujv2.dll.config
+D:\e-MUJ\session-state\files\validation-build\web\emujv2.dll
+D:\e-MUJ\session-state\files\validation-build\web\emujv2.pdb

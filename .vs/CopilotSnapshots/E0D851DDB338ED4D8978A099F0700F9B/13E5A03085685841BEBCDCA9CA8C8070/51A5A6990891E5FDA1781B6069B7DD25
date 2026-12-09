@@ -1,0 +1,800 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var statusColors = new Dictionary<string, string>
+    {
+        { "submitted",   "#3b82f6" },
+        { "validated",   "#ffb819" },
+        { "verified",    "#0e9039" },
+        { "weekend",     "#cccfd1" },
+        { "no-entry",    "#951e3a" }
+    };
+}
+
+<style>
+    /* Design setup for dashboard matrix grid */
+    #tableRep {
+        border-collapse: collapse !important;
+        width: 100%;
+    }
+
+        #tableRep th, #tableRep td {
+            border: 1px solid #c0c0c0 !important;
+            text-align: center;
+            vertical-align: middle !important;
+            padding: 6px 8px !important;
+            font-size: 12px;
+        }
+
+        #tableRep th {
+            min-width: 38px;
+        }
+
+    .bg-light-orange {
+        background-color: #f7e1b5 !important; /* Soft gold heading matrix */
+        color: #2b2b2b !important;
+    }
+
+    .bg-matrix-green {
+        background-color: #007e33 !important; /* Rich green status block */
+    }
+
+    .bg-matrix-red {
+        background-color: #7b0000 !important; /* Maroon block for unsubmitted */
+    }
+
+    .bg-matrix-weekend {
+        background-color: #cccccc !important; /* Grey shading for weekends */
+    }
+
+    .cursor-pointer {
+        cursor: pointer;
+    }
+
+    .status-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        font-size: 13px;
+    }
+
+    .legend-box {
+        width: 16px;
+        height: 16px;
+        display: inline-block;
+        border-radius: 3px;
+        margin-right: 8px;
+        border: 1px solid rgba(0,0,0,0.1);
+    }
+</style>
+
+<div class="app-content main-content">
+    <div class="side-app">
+        <div class="container-fluid main-container">
+
+            <div class="page-header">
+                <div class="page-leftheader">
+                    <h4 class="page-title">Checklist</h4>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <div class="mb-3 m-0">
+                        <div class="row">
+                            <div class="row align-items-end">
+                                <div class="col-5">
+                                    <label class="form-label">Year</label>
+                                    <select id="ddlYear" class="form-control form-select select2">
+                                        <option value="">Select Year</option>
+                                        <option value="2026">2026</option>
+                                        <option value="2025">2025</option>
+                                        <option value="2024">2024</option>
+                                        <option value="2023">2023</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-5">
+                                    <label class="form-label">Month</label>
+                                    <select id="ddlMonth" class="form-control form-select select2">
+                                        <option value="">Select Month</option>
+                                        <option value="01">January</option>
+                                        <option value="02">February</option>
+                                        <option value="03">March</option>
+                                        <option value="04">April</option>
+                                        <option value="05">May</option>
+                                        <option value="06">June</option>
+                                        <option value="07">July</option>
+                                        <option value="08">August</option>
+                                        <option value="09">September</option>
+                                        <option value="10">October</option>
+                                        <option value="11">November</option>
+                                        <option value="12">December</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-2">
+                                    <div class="d-grid">
+                                        <button id="btnSearch" class="btn btn-primary px-3">Search</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="col-lg-12">
+                                    <div class="table-responsive table-lg">
+                                        <table id="tableRep" class="table table-striped table-bordered text-nowrap hover">
+                                            <thead></thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal fade" id="checklistDetailsModal" tabindex="-1" role="dialog" aria-labelledby="checklistDetailsTitle" aria-hidden="true">
+                                <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" id="checklistDetailsTitle">Checklist records</h5>
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <p id="checklistDetailsSection" class="mb-3"></p>
+                                            <div class="table-responsive">
+                                                <table class="table table-bordered table-striped mb-0">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>Report</th>
+                                                            <th>Work Name</th>
+                                                            <th>Gang</th>
+                                                            <th>Validated By</th>
+                                                            <th>Validated At</th>
+                                                            <th>Verified By</th>
+                                                            <th>Verified At</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="checklistDetailsBody"></tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal fade" id="checklistReportDetailsModal" tabindex="-1" role="dialog" aria-labelledby="checklistReportDetailsTitle" aria-hidden="true">
+                                <div class="modal-dialog" style="max-width: 90%;" role="document">
+                                    <div class="modal-content shadow border-0 rounded-0">
+                                        <div class="modal-header bg-light border-bottom-0 pt-4 px-4">
+                                            <div class="w-100 text-center">
+                                                <label class="form-label text-muted small mb-1"><strong>Report ID</strong></label>
+                                                <input readonly id="checklistReportCode" type="text" class="form-control-plaintext text-success text-center font-weight-bold">
+                                            </div>
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                        </div>
+                                        <div class="modal-body px-4 py-2">
+                                            <div class="row">
+                                                <div class="col-md-3"><label class="form-label text-muted small mb-1"><strong>Region</strong></label><input readonly id="checklistRegion" class="form-control-plaintext"></div>
+                                                <div class="col-md-3"><label class="form-label text-muted small mb-1"><strong>KMUJ</strong></label><input readonly id="checklistKmuj" class="form-control-plaintext"></div>
+                                                <div class="col-md-3"><label class="form-label text-muted small mb-1"><strong>Section</strong></label><input readonly id="checklistSection" class="form-control-plaintext"></div>
+                                                <div class="col-md-3"><label class="form-label text-muted small mb-1"><strong>Gang</strong></label><input readonly id="checklistGang" class="form-control-plaintext"></div>
+                                                <div class="col-md-3"><label class="form-label text-muted small mb-1"><strong>No. of Staff (Valid)</strong></label><input readonly id="checklistPax" class="form-control-plaintext"></div>
+                                                <div class="col-md-3"><label class="form-label text-muted small mb-1"><strong>Work Date</strong></label><input readonly id="checklistWorkDate" class="form-control-plaintext"></div>
+                                                <div class="col-md-3"><label class="form-label text-muted small mb-1"><strong>Validated By</strong></label><input readonly id="checklistValidatedBy" class="form-control-plaintext"></div>
+                                                <div class="col-md-3"><label class="form-label text-muted small mb-1"><strong>Validated At</strong></label><input readonly id="checklistValidatedAt" class="form-control-plaintext"></div>
+                                                <div class="col-md-3"><label class="form-label text-muted small mb-1"><strong>Verified By</strong></label><input readonly id="checklistVerifiedBy" class="form-control-plaintext"></div>
+                                                <div class="col-md-3"><label class="form-label text-muted small mb-1"><strong>Verified At</strong></label><input readonly id="checklistVerifiedAt" class="form-control-plaintext"></div>
+                                            </div>
+                                            <div class="table-responsive my-3">
+                                                <table id="checklistReportStaff" class="table table-striped table-hover align-middle mb-0 text-nowrap">
+                                                    <thead class="table-light"><tr><th>No</th><th>Staff ID</th><th>Name</th><th>Grade</th><th>Position</th><th>Gang</th></tr></thead>
+                                                    <tbody></tbody>
+                                                </table>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-3"><label class="form-label text-muted small mb-1"><strong>Line</strong></label><input readonly id="checklistLineCondition" class="form-control-plaintext"></div>
+                                                <div class="col-md-3"><label class="form-label text-muted small mb-1"><strong>Branch Line Details</strong></label><input readonly id="checklistBranchDetails" class="form-control-plaintext"></div>
+                                                <div class="col-md-3"><label class="form-label text-muted small mb-1"><strong>Category</strong></label><input readonly id="checklistCategory" class="form-control-plaintext"></div>
+                                                <div class="col-md-3"><label class="form-label text-muted small mb-1"><strong>Category Details</strong></label><input readonly id="checklistCategoryDetails" class="form-control-plaintext"></div>
+                                                <div class="col-md-3"><label class="form-label text-muted small mb-1"><strong>Work Type</strong></label><input readonly id="checklistWorkType" class="form-control-plaintext"></div>
+                                                <div class="col-md-3"><label class="form-label text-muted small mb-1"><strong>Total</strong></label><input readonly id="checklistTotalWork" class="form-control-plaintext"></div>
+                                                <div class="col-md-3"><label class="form-label text-muted small mb-1"><strong>Unit</strong></label><input readonly id="checklistUnit" class="form-control-plaintext"></div>
+                                                <div class="col-md-3"><label class="form-label text-muted small mb-1"><strong>Effected KM (From)</strong></label><input readonly id="checklistKmFrom" class="form-control-plaintext"></div>
+                                                <div class="col-md-3"><label class="form-label text-muted small mb-1"><strong>Effected KM (To)</strong></label><input readonly id="checklistKmTo" class="form-control-plaintext"></div>
+                                                <div class="col-md-3"><label class="form-label text-muted small mb-1"><strong>Total KM (meter)</strong></label><input readonly id="checklistTotalKm" class="form-control-plaintext"></div>
+                                                <div class="col-md-3"><label class="form-label text-muted small mb-1"><strong>Time Start</strong></label><input readonly id="checklistTimeStart" class="form-control-plaintext"></div>
+                                                <div class="col-md-3"><label class="form-label text-muted small mb-1"><strong>Time End</strong></label><input readonly id="checklistTimeEnd" class="form-control-plaintext"></div>
+                                                <div class="col-md-3"><label class="form-label text-muted small mb-1"><strong>Total Time</strong></label><input readonly id="checklistTotalTime" class="form-control-plaintext"></div>
+                                                <div class="col-md-3"><label class="form-label text-muted small mb-1"><strong>Work at Station</strong></label><input readonly id="checklistWorkStation" class="form-control-plaintext"></div>
+                                                <div class="col-md-3"><label class="form-label text-muted small mb-1"><strong>Station Point</strong></label><input readonly id="checklistStationPoint" class="form-control-plaintext"></div>
+                                                <div class="col-12"><label class="form-label text-muted small mb-1"><strong>Additional Note</strong></label><input readonly id="checklistNotes" class="form-control-plaintext"></div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer border-top-0 justify-content-center"><button class="btn btn-secondary px-5" data-dismiss="modal" type="button">Close</button></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div style="margin: 15px 0; padding: 10px; border: 1px solid #e0e0e0; border-radius: 4px; background-color: #f9f9f9;">
+                                    <h5 style="margin-top: 0; margin-bottom: 10px; font-size: 14px; color: #555;">Status Legend</h5>
+
+                                    <div class="status-legend">
+                                        <div class="legend-item" title="Submitted; pending validation and verification">
+                                            <span class="legend-box" style="background-color: @statusColors["submitted"]"></span>
+                                            <span>Submitted</span>
+                                        </div>
+
+                                        <div class="legend-item" title="Validated; pending verification">
+                                            <span class="legend-box" style="background-color: @statusColors["validated"]"></span>
+                                            <span>Validated</span>
+                                        </div>
+
+                                        <div class="legend-item" title="Verified">
+                                            <span class="legend-box" style="background-color: @statusColors["verified"]"></span>
+                                            <span>Verified</span>
+                                        </div>
+
+                                        <div class="legend-item" title="Weekend">
+                                            <span class="legend-box" style="background-color: @statusColors["weekend"]"></span>
+                                            <span>Weekend</span>
+                                        </div>
+
+                                        <div class="legend-item" title="Not Received">
+                                            <span class="legend-box" style="background-color: @statusColors["no-entry"]"></span>
+                                            <span>Not Recieved</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <script src="~/assets/scripts/semua.js"></script>
+    <script src="~/assets/scripts/dashboard.js"></script>
+    <script src="~/assets/plugins/morris/morris.min.js"></script>
+    <script src="~/assets/plugins/raphael/raphael.min.js"></script>
+    <script src="~/assets/plugins/select2/select2.min.js"></script>
+    <script src="~/assets/plugins/daterangepicker/daterangepicker.js"></script>
+    <script type="text/javascript">
+
+        var returnToChecklistAfterReport = false;
+
+        $(document).ready(function () {
+            checkSess();
+            checkStore();
+
+            $('#checklistDetailsBody').on('click', '.checklist-report-link', function (event) {
+                event.preventDefault();
+                loadChecklistReportDetails($(this).data('reportCode'));
+            });
+
+            $('#checklistReportDetailsModal').on('hidden.bs.modal', function () {
+                if (returnToChecklistAfterReport) {
+                    returnToChecklistAfterReport = false;
+                    $('#checklistDetailsModal').modal('show');
+                }
+            });
+
+            $('#tableRep tbody').on('click', 'td.checklist-record', function () {
+                var details = $(this).data('checklistDetails');
+                if (!details) return;
+
+                $('#checklistDetailsTitle').text('Records for ' + details.date);
+                $('#checklistDetailsSection').text(details.location);
+                var $body = $('#checklistDetailsBody').empty();
+
+                details.records.forEach(function (record, index) {
+                    var rptCode = record.rpt_code || record.Rpt_Code || record.RPT_CODE || '-';
+                    var workName = record.work_name;
+                    workName = (workName && workName.toString().trim() !== '') ? workName.toString().trim() : '-';
+                    var dailyGang = record.daily_gang;
+                    dailyGang = (dailyGang && dailyGang.toString().trim() !== '') ? dailyGang.toString().trim() : '-';
+                    var $reportCell = $('<td>');
+                    if (rptCode !== '-') {
+                        var $reportLink = $('<a href="#">').addClass('checklist-report-link').text(rptCode).data('reportCode', rptCode);
+                        $reportCell.append($reportLink);
+                    } else {
+                        $reportCell.text(rptCode);
+                    }
+
+                    $('<tr>').append(
+                        $('<td>').text(index + 1),
+                        $reportCell,
+                        $('<td>').text(workName),
+                        $('<td>').text(dailyGang),
+                        $('<td>').text(record.validated_name || record.Validated_Name || '-'),
+                        $('<td>').text(formatChecklistDateTime(record.validated_at || record.Validated_At)),
+                        $('<td>').text(record.verifier_name || record.Verifier_Name || '-'),
+                        $('<td>').text(formatChecklistDateTime(record.verified_at || record.Verified_At))
+                    ).appendTo($body);
+                });
+
+                $('#checklistDetailsModal').modal('show');
+            });
+
+            if (localStorage.getItem("lvlI") === "2" || localStorage.getItem("lvlI") === "3" || localStorage.getItem("lvlI") === "4" || localStorage.getItem("lvlI") === "6") {
+                $("#content").hide();
+            }
+            else {
+                $("#content").show();
+            }
+
+            $("#ddlYear, #ddlMonth").on('change', function () {
+                localStorage.removeItem("selHar");
+                localStorage.removeItem("selHarE");
+            });
+
+            $('#btnSearch').on('click', function () {
+
+                var selectedYear = $("#ddlYear").val();
+                var selectedMonth = $("#ddlMonth").val();
+
+                if (selectedYear == "" || selectedMonth == "") {
+                    alert("Please select both Year and Month.");
+                    return;
+                }
+
+                var sdate = selectedYear + '-' + selectedMonth + '-01';
+
+                var totalDays = new Date(selectedYear, parseInt(selectedMonth), 0).getDate();
+                var edate = selectedYear + '-' + selectedMonth + '-' + (totalDays < 10 ? '0' + totalDays : totalDays);
+
+                localStorage.setItem("selHar", sdate);
+                localStorage.setItem("selHarE", edate);
+
+                listReports(sdate, edate);
+
+                if (typeof salertSave === "function") {
+                    salertSave('Searching for: ' + sdate + ' to ' + edate);
+                }
+            });
+        });
+
+        function formatChecklistDateTime(value) {
+            if (!value) return '-';
+            var date = new Date(value);
+            return isNaN(date.getTime()) ? value : date.toLocaleString();
+        }
+
+        function loadChecklistReportDetails(reportCode) {
+            if (!reportCode) return;
+
+            $.ajax({
+                url: linkDepan + "GetAllFormDetails?RptCode=" + encodeURIComponent(reportCode),
+                type: 'GET',
+                dataType: 'json',
+                beforeSend: function (request) {
+                    request.setRequestHeader("Token", localStorage.getItem('main'));
+                },
+                success: function (data) {
+                    if (!data || !data[0]) {
+                        if (typeof swarning === "function") swarning();
+                        else alert("No report details were found.");
+                        return;
+                    }
+
+                    var report = data[0];
+                    $('#checklistReportCode').val(report.rpt_code || reportCode);
+                    $('#checklistRegion').val(report.region_name);
+                    $('#checklistKmuj').val(report.kmuj_name);
+                    $('#checklistSection').val(report.section_name);
+                    $('#checklistGang').val(report.Gang);
+                    $('#checklistPax').val(report.daily_workers);
+                    $('#checklistWorkDate').val(report.daily_date);
+                    $('#checklistValidatedBy').val(report.validated_name || report.Validated_Name || '-');
+                    $('#checklistValidatedAt').val(formatChecklistDateTime(report.validated_at || report.Validated_At));
+                    $('#checklistVerifiedBy').val(report.verifier_name || report.Verifier_Name || '-');
+                    $('#checklistVerifiedAt').val(formatChecklistDateTime(report.verified_at || report.Verified_At));
+                    $('#checklistLineCondition').val(report.cond_name);
+                    $('#checklistBranchDetails').val(report.branch_name);
+                    $('#checklistCategory').val(report.category_name);
+                    $('#checklistCategoryDetails').val(report.details);
+                    $('#checklistWorkType').val(report.work_name);
+                    $('#checklistTotalWork').val(report.daily_total);
+                    $('#checklistUnit').val(report.daily_unit);
+                    $('#checklistKmFrom').val(report.effect_kmfrom);
+                    $('#checklistKmTo').val(report.effect_kmto);
+                    $('#checklistTotalKm').val(report.effect_kmtotal);
+                    $('#checklistTimeStart').val(report.daily_timestart);
+                    $('#checklistTimeEnd').val(report.daily_timelast);
+                    $('#checklistTotalTime').val(report.daily_timetaken);
+                    $('#checklistWorkStation').val(report.station);
+                    $('#checklistStationPoint').val(report.station_point);
+                    $('#checklistNotes').val(report.daily_additional);
+                    $('#checklistReportStaff tbody').empty();
+
+                    $('#checklistDetailsModal').one('hidden.bs.modal', function () {
+                        $('#checklistReportDetailsModal').modal('show');
+                    });
+                    returnToChecklistAfterReport = true;
+                    $('#checklistDetailsModal').modal('hide');
+
+                    $.ajax({
+                        url: linkDepan + "GetAttdList?RptCode=" + encodeURIComponent(reportCode),
+                        type: 'GET',
+                        dataType: 'json',
+                        beforeSend: function (request) {
+                            request.setRequestHeader("Token", localStorage.getItem('main'));
+                        },
+                        success: function (staff) {
+                            var $staffBody = $('#checklistReportStaff tbody').empty();
+                            $.each(staff || [], function (index, person) {
+                                $('<tr>').append(
+                                    $('<td>').text(index + 1),
+                                    $('<td>').text(person.Emplid || ''),
+                                    $('<td>').text(person.Nama || ''),
+                                    $('<td>').text(person.JobGrade || ''),
+                                    $('<td>').text(person.JobDesc || ''),
+                                    $('<td>').text(person.Gang || '')
+                                ).appendTo($staffBody);
+                            });
+                        },
+                        error: function () {
+                            if (typeof swarning === "function") swarning();
+                            else alert("Error fetching report staff details.");
+                        }
+                    });
+                },
+                error: function () {
+                    if (typeof swarning === "function") swarning();
+                    else alert("Error fetching report details.");
+                }
+            });
+        }
+
+        function listReports(sdate, edate) {
+            var year = sdate.split('-')[0];
+            var month = sdate.split('-')[1].padStart(2, '0');
+            var totalDays = new Date(year, parseInt(month), 0).getDate();
+            var daysOfWeek = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+            var monthNames = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
+            var currentMonthName = monthNames[parseInt(month) - 1] + " " + year;
+
+            $.ajax({
+                url: linkDepan + "GetCheckList?SDate=" + sdate + "&Edate=" + edate,
+                type: 'GET',
+                dataType: 'json',
+                beforeSend: function (request) {
+                    request.setRequestHeader("Token", localStorage.getItem('main'));
+                },
+                success: function (data) {
+                    $.fn.dataTable.ext.errMode = 'throw';
+
+                    if ($.fn.dataTable.isDataTable('#tableRep')) {
+                        $('#tableRep').DataTable().destroy();
+                    }
+                    $('#tableRep thead').empty();
+                    $('#tableRep tbody').empty();
+                    $('#tableRep tfoot').remove();
+
+                    // --- Styled 3-Layer Header Generation ---
+                    let theadHtml = '<tr>';
+                    theadHtml += '<th colspan="3" class="align-middle text-center font-weight-bold" style="background-color: #ffffff !important; color: #1e3a8a !important; font-size: 13px; background-image: none !important;"></th>';
+                    theadHtml += `<th colspan="${totalDays}" class="text-center font-weight-bold text-uppercase align-middle" style="letter-spacing: 0.5px; font-size: 13px; background-color: #ffffff !important; color: #1e3a8a !important; background-image: none !important;">${currentMonthName}</th>`;
+                    theadHtml += '</tr>';
+
+                    theadHtml += '<tr>';
+                    theadHtml += '<th rowspan="2" class="align-middle text-center font-weight-bold" style="background-color: #ffffff !important; color: #1e3a8a !important; font-size: 13px; min-width: 130px;">WILAYAH</th>';
+                    theadHtml += '<th rowspan="2" class="align-middle text-center font-weight-bold" style="background-color: #ffffff !important; color: #1e3a8a !important; font-size: 13px; min-width: 160px;">KMUJ</th>';
+                    theadHtml += '<th rowspan="2" class="align-middle text-center font-weight-bold" style="background-color: #ffffff !important; color: #1e3a8a !important; font-size: 13px; min-width: 160px;">MUJ</th>';
+
+                    for (var d = 1; d <= totalDays; d++) {
+                        var dateObj = new Date(year, parseInt(month) - 1, d);
+                        var dayName = daysOfWeek[dateObj.getDay()];
+                        theadHtml += `<th class="font-weight-bold text-center text-uppercase" style="font-size: 11px; min-width: 35px; background-color: #ffffff !important; color: #1e3a8a !important; background-image: none !important;">${dayName}</th>`;
+                    }
+                    theadHtml += '</tr>';
+
+                    theadHtml += '<tr>';
+                    for (var d = 1; d <= totalDays; d++) {
+                        var dayStr = d.toString().padStart(2, '0');
+                        theadHtml += `<th class="font-weight-bold text-center" style="background-color: #ffffff !important; color: #1e3a8a !important; font-size: 13px;">${dayStr}</th>`;
+                    }
+                    theadHtml += '</tr>';
+
+                    $('#tableRep thead').html(theadHtml);
+
+                    var columnDefs = [
+                        { data: "wilayah" },
+                        { data: "kmuj" },
+                        { data: "muj" }
+                    ];
+
+                    for (var d = 1; d <= totalDays; d++) {
+                        columnDefs.push({
+                            data: "day_" + d,
+                            className: "text-center align-middle p-0",
+                            render: function (cellData, type, rowData) {
+                                if (type === 'export' && cellData) {
+                                    var statusLabels = {
+                                        submitted: 'Submitted',
+                                        validated: 'Validated',
+                                        verified: 'Verified',
+                                        weekend: 'Weekend',
+                                        'no-entry': 'Not Received'
+                                    };
+                                    return statusLabels[cellData.status] || '';
+                                }
+                                return ' ';
+                            }
+                        });
+                    }
+
+                    $("#content").show();
+
+                    var structuredData = {};
+                    $.each(data, function (index, item) {
+                        var uWilayah = item.Wilayah ? item.Wilayah.toString().toUpperCase().trim() : "";
+                        var uKmuj = item.KMUJ ? item.KMUJ.toString().toUpperCase().trim() : "";
+                        var uMuj = item.MUJ ? item.MUJ.toString().toUpperCase().trim() : "";
+
+                        if (!structuredData[uWilayah]) structuredData[uWilayah] = {};
+                        if (!structuredData[uWilayah][uKmuj]) structuredData[uWilayah][uKmuj] = {};
+                        if (!structuredData[uWilayah][uKmuj][uMuj]) structuredData[uWilayah][uKmuj][uMuj] = [];
+
+                        structuredData[uWilayah][uKmuj][uMuj].push(item);
+                    });
+
+                    var flatTableRows = [];
+                    Object.keys(structuredData).forEach(function (wilayah) {
+                        Object.keys(structuredData[wilayah]).forEach(function (kmuj) {
+                            Object.keys(structuredData[wilayah][kmuj]).forEach(function (muj) {
+                                var records = structuredData[wilayah][kmuj][muj];
+
+                                var rowObject = {
+                                    wilayah: wilayah,
+                                    kmuj: kmuj,
+                                    muj: muj
+                                };
+
+                                for (var d = 1; d <= totalDays; d++) {
+                                    var dateObj = new Date(year, parseInt(month) - 1, d);
+                                    var dayOfWeek = dateObj.getDay();
+
+                                    // --- CRITICAL FIX: Custom Weekend Logic based on KMUJ ---
+                                    var isWeekend = false;
+                                    if (kmuj === "KUALA KRAI") {
+                                        // Friday (5) and Saturday (6) for Kuala Krai (Kelantan)
+                                        isWeekend = (dayOfWeek === 5 || dayOfWeek === 6);
+                                    } else {
+                                        // Standard: Sunday (0) and Saturday (6)
+                                        isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+                                    }
+
+                                    var currentCellTimestamp = dateObj.setHours(0, 0, 0, 0);
+
+                                    var matchedRecords = records.filter(function (r) {
+                                        if (!r.daily_date) return false;
+                                        var recordTimestamp = new Date(r.daily_date).setHours(0, 0, 0, 0);
+                                        return recordTimestamp === currentCellTimestamp;
+                                    });
+
+                                    var locationHeader = "Region: " + wilayah + " | KMUJ: " + kmuj + " | MUJ: " + muj;
+
+                                    if (matchedRecords.length > 0) {
+                                        var allVerified = matchedRecords.every(function (record) {
+                                            return !!(record.verified_at || record.verified_by);
+                                        });
+                                        var allValidated = matchedRecords.every(function (record) {
+                                            return !!(record.validated_at || record.validated_by);
+                                        });
+                                        var status = allVerified ? 'verified' : (allValidated ? 'validated' : 'submitted');
+                                        var recordDate = year + "-" + month + "-" + d.toString().padStart(2, '0');
+                                        var cellDetails = {
+                                            date: recordDate,
+                                            location: locationHeader,
+                                            records: matchedRecords
+                                        };
+                                        rowObject["day_" + d] = { status: status, details: cellDetails };
+                                    } else {
+                                        rowObject["day_" + d] = { status: isWeekend ? 'weekend' : 'no-entry' };
+                                    }
+                                }
+                                flatTableRows.push(rowObject);
+                            });
+                        });
+                    });
+
+                    $('#tableRep').addClass('table table-bordered').DataTable({
+                        dom: 'Bfrtip',
+                        buttons: [
+                            {
+                                extend: 'excelHtml5',
+                                text: 'Excel',
+                                title: 'Checklist ' + currentMonthName,
+                                exportOptions: {
+                                    orthogonal: 'export',
+                                    modifier: {
+                                        search: 'none',
+                                        order: 'applied',
+                                        page: 'all'
+                                    }
+                                },
+                                customize: function (xlsx) {
+                                    var styleSheet = xlsx.xl.styles;
+                                    var fills = styleSheet.getElementsByTagName('fills')[0];
+                                    var cellXfs = styleSheet.getElementsByTagName('cellXfs')[0];
+                                    var statusStyleIds = {};
+                                    var statusColors = {
+                                        submitted: 'FF3B82F6',
+                                        validated: 'FFFFB819',
+                                        verified: 'FF0E9039',
+                                        weekend: 'FFCCCFD1',
+                                        'no-entry': 'FF951E3A'
+                                    };
+                                    var spreadsheetNamespace = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+
+                                    Object.keys(statusColors).forEach(function (status) {
+                                        var fillId = fills.getElementsByTagName('fill').length;
+                                        var styleId = cellXfs.getElementsByTagName('xf').length;
+                                        var fill = styleSheet.createElementNS(spreadsheetNamespace, 'fill');
+                                        var patternFill = styleSheet.createElementNS(spreadsheetNamespace, 'patternFill');
+                                        patternFill.setAttribute('patternType', 'solid');
+                                        var foreground = styleSheet.createElementNS(spreadsheetNamespace, 'fgColor');
+                                        foreground.setAttribute('rgb', statusColors[status]);
+                                        var background = styleSheet.createElementNS(spreadsheetNamespace, 'bgColor');
+                                        background.setAttribute('indexed', '64');
+                                        patternFill.appendChild(foreground);
+                                        patternFill.appendChild(background);
+                                        fill.appendChild(patternFill);
+                                        fills.appendChild(fill);
+                                        fills.setAttribute('count', fills.getElementsByTagName('fill').length);
+
+                                        var cellFormat = styleSheet.createElementNS(spreadsheetNamespace, 'xf');
+                                        cellFormat.setAttribute('numFmtId', '0');
+                                        cellFormat.setAttribute('fontId', '0');
+                                        cellFormat.setAttribute('fillId', fillId);
+                                        cellFormat.setAttribute('borderId', '1');
+                                        cellFormat.setAttribute('applyFont', '1');
+                                        cellFormat.setAttribute('applyFill', '1');
+                                        cellFormat.setAttribute('applyBorder', '1');
+                                        cellFormat.setAttribute('xfId', '0');
+                                        cellXfs.appendChild(cellFormat);
+                                        cellXfs.setAttribute('count', cellXfs.getElementsByTagName('xf').length);
+                                        statusStyleIds[status] = styleId;
+                                    });
+
+                                    var sheetRows = xlsx.xl.worksheets['sheet1.xml'].getElementsByTagName('row');
+                                    var firstDataRowIndex = sheetRows.length - flatTableRows.length;
+                                    if (firstDataRowIndex < 0) return;
+
+                                    function excelColumnName(columnNumber) {
+                                        var columnName = '';
+                                        while (columnNumber > 0) {
+                                            var remainder = (columnNumber - 1) % 26;
+                                            columnName = String.fromCharCode(65 + remainder) + columnName;
+                                            columnNumber = Math.floor((columnNumber - 1) / 26);
+                                        }
+                                        return columnName;
+                                    }
+
+                                    flatTableRows.forEach(function (tableRow, rowIndex) {
+                                        var worksheetRow = sheetRows[firstDataRowIndex + rowIndex];
+                                        if (!worksheetRow) return;
+
+                                        var worksheetCells = worksheetRow.getElementsByTagName('c');
+                                        for (var day = 1; day <= totalDays; day++) {
+                                            var cellReference = excelColumnName(day + 3) + worksheetRow.getAttribute('r');
+                                            var cellData = tableRow['day_' + day];
+                                            for (var cellIndex = 0; cellIndex < worksheetCells.length; cellIndex++) {
+                                                var cell = worksheetCells[cellIndex];
+                                                if (cell.getAttribute('r') === cellReference && cellData && statusStyleIds[cellData.status] !== undefined) {
+                                                    cell.setAttribute('s', statusStyleIds[cellData.status]);
+                                                    break;
+                                                }
+                                            }
+                                        }
+                                    });
+                                }
+                            }
+                        ],
+                        data: flatTableRows,
+                        columns: columnDefs,
+                        responsive: true,
+                        autoWidth: false,
+                        paging: false,
+                        ordering: false,
+                        "createdRow": function (row, rowData, rowIndex) {
+                            $('td', row).addClass('text-nowrap align-middle text-center');
+
+                            for (var d = 1; d <= totalDays; d++) {
+                                var cellData = rowData["day_" + d];
+                                var $td = $('td', row).eq(2 + d);
+
+                                if (cellData) {
+                                    if (cellData.details) {
+                                        $td.data('checklistDetails', cellData.details).addClass('checklist-record cursor-pointer');
+                                    }
+
+                                    if (cellData.status === 'submitted') {
+                                        $td.css('background-color', '#3b82f6');
+                                    } else if (cellData.status === 'validated') {
+                                        $td.css('background-color', '#ffb819');
+                                    } else if (cellData.status === 'verified') {
+                                        $td.css('background-color', '#0e9039');
+                                    } else if (cellData.status === 'weekend') {
+                                        $td.css('background-color', '#cccfd1');
+                                    } else if (cellData.status === 'no-entry') {
+                                        $td.css('background-color', '#951e3a');
+                                    }
+                                }
+                            }
+                        },
+                        "drawCallback": function (settings) {
+                            var api = this.api();
+                            var rows = api.rows({ page: 'current' }).nodes();
+
+                            // --- STEP 1: Merge and Color Column 0 (WILAYAH) ---
+                            var lastWilayah = null;
+                            var startWilayahCell = null;
+                            var wilayahSpan = 1;
+                            var wilayahColorFlag = false;
+
+                            api.column(0, { page: 'current' }).data().each(function (text, i) {
+                                var currentCell = $(rows[i]).find('td').eq(0);
+
+                                if (lastWilayah === text) {
+                                    wilayahSpan++;
+                                    currentCell.hide();
+                                    if (startWilayahCell) startWilayahCell.attr('rowspan', wilayahSpan);
+                                } else {
+                                    lastWilayah = text;
+                                    startWilayahCell = currentCell;
+                                    wilayahSpan = 1;
+                                    startWilayahCell.attr('rowspan', wilayahSpan);
+                                    wilayahColorFlag = !wilayahColorFlag;
+                                }
+
+                                var bgColor = wilayahColorFlag ? '#f8fafc' : '#ffffff';
+                                if (startWilayahCell) startWilayahCell.css('background-color', bgColor);
+                            });
+
+                            // --- STEP 2: Merge and Color Column 1 (KMUJ) ---
+                            var lastKmuj = null;
+                            var startKmujCell = null;
+                            var kmujSpan = 1;
+                            var kmujColorFlag = false;
+
+                            api.column(1, { page: 'current' }).data().each(function (text, i) {
+                                var currentCell = $(rows[i]).find('td').eq(1);
+                                var currentWilayah = api.cell(i, 0).data();
+                                var previousWilayah = i > 0 ? api.cell(i - 1, 0).data() : null;
+
+                                if (lastKmuj === text && currentWilayah === previousWilayah) {
+                                    kmujSpan++;
+                                    currentCell.hide();
+                                    if (startKmujCell) startKmujCell.attr('rowspan', kmujSpan);
+                                } else {
+                                    lastKmuj = text;
+                                    startKmujCell = currentCell;
+                                    kmujSpan = 1;
+                                    startKmujCell.attr('rowspan', kmujSpan);
+                                    kmujColorFlag = !kmujColorFlag;
+                                }
+
+                                var bgColor = kmujColorFlag ? '#f1f5f9' : '#ffffff';
+                                if (startKmujCell) startKmujCell.css('background-color', bgColor);
+                            });
+                        }
+                    });
+                },
+                error: function (xhr) {
+                    if (typeof swarning === "function") { swarning(); }
+                    else { alert("Error fetching checklist matrix data."); }
+                }
+            });
+        }
+
+
+    </script>
+}

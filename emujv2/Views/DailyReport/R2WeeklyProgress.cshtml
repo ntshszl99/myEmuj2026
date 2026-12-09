@@ -215,8 +215,9 @@
                                             <td style="vertical-align: middle;">
                                                 <span id="htmlVerifiedByPWEng">-</span>
                                             </td>
-                                            <td style="width: 25%; vertical-align: middle;">
-                                                <span id="htmlVerifiedAtEng">-</span>
+                                            <td id="tdVerifyActionEng" style="width: 150px; vertical-align: middle;">
+                                                <button type="button" id="btnVerifyEng" class="btn btn-sm btn-success w-100" style="font-size: 13px;">Verify</button>
+                                                <span id="htmlVerifiedAtEng_Display"></span>
                                             </td>
                                         </tr>
                                     </tbody>
@@ -536,8 +537,10 @@
                     localStorage.removeItem("selHarE");
                     $('#txtDateEng').val('');
                     var drp = $('#txtDateEng').data('daterangepicker');
-                    drp.setStartDate(moment());
-                    drp.setEndDate(moment());
+                    if (drp) {
+                        drp.setStartDate(moment());
+                        drp.setEndDate(moment());
+                    }
                 });
 
                 $('#kmujEng').on('change', function (e, selectedSectionValue) {
@@ -545,10 +548,10 @@
                     var selectedKmujVal = $(this).val();
 
                     if (selectedKmujVal && selectedKmujVal !== "-0" && !selectedKmuj.includes("Select KMUJ")) {
-                        $('#section').prop('disabled', false).trigger('change.select2');
+                        $('#sectionEng').prop('disabled', false).trigger('change.select2');
                         listSection(selectedKmuj, selectedSectionValue);
                     } else {
-                        $('#section').html('<option value="-0">Select Section</option>').prop('disabled', true).trigger('change').trigger('change.select2');
+                        $('#sectionEng').html('<option value="-0">Select Section</option>').prop('disabled', true).trigger('change').trigger('change.select2');
                     }
                 });
 
@@ -563,6 +566,15 @@
                     salertSave(sdate !== "" ? 'Searching for: ' + sdate + ' to ' + edate : 'Searching all dates for ' + kmj);
                 });
 
+                // ADDED: Verify click handler for Engineer role
+                $('#btnVerifyEng').off('click').on('click', function () {
+                    let rptCodesArray = $(this).data('rpt-codes');
+                    if (!rptCodesArray || !Array.isArray(rptCodesArray) || rptCodesArray.length === 0) {
+                        alert("Report reference codes not found.");
+                        return;
+                    }
+                    executeReportVerification(rptCodesArray.join(','));
+                });
             }
 
             else if (lvl === "3") {
@@ -844,6 +856,10 @@
 
                     if (!data || !Array.isArray(data) || !data.length) {
                         console.warn('No data returned.');
+                        $('#btnVerifyCI, #btnVerifyEng, #btnValidateNormal').prop('disabled', true).show().removeData('rpt-codes');
+                        $('#htmlVerifiedAtCI_Display, #htmlVerifiedAtEng_Display, #htmlValidatedAtNormal').text('').hide();
+                        $('#htmlPreparedByPWI, #htmlPreparedByPWIEng, #htmlValidatedByPWI_CI, #htmlValidatedByPWNormal, #htmlVerifiedByPW, #htmlVerifiedByPWEng, #htmlVerifiedByPWCI, #htmlVerifiedByPWNormal_ReadOnly').text('-');
+                        $('#htmlPreparedAt, #htmlPreparedAtEng, #htmlValidatedAtCI, #htmlVerifiedAt, #htmlVerifiedAtNormal_ReadOnly').text('');
                         initializeEmptyTables();
                         return;
                     }
@@ -892,33 +908,34 @@
                     const isValidated = validatorName !== "-" && validatedAtDate !== "";
                     const isVerified = verifierName !== "-" && verifiedAtDate !== "";
 
+                    // Admin Section
                     $('#htmlPreparedByPWI').text(validatorName);
                     $('#htmlPreparedAt').text(validatedAtDate);
                     $('#htmlVerifiedByPW').text(verifierName);
                     $('#htmlVerifiedAt').text(verifiedAtDate);
 
+                    // Engineer Section
                     $('#htmlPreparedByPWIEng').text(validatorName);
                     $('#htmlPreparedAtEng').text(validatedAtDate);
                     $('#htmlVerifiedByPWEng').text(verifierName);
-                    $('#htmlVerifiedAtEng').text(verifiedAtDate);
 
-                    // --- CI SECTION (Verify Action) ---
+                    // CI Section
                     $('#htmlValidatedByPWI_CI').text(validatorName);
                     $('#htmlValidatedAtCI').text(validatedAtDate);
                     $('#htmlVerifiedByPWCI').text(verifierName);
 
+                    // Shared Verification State (If either CI or Engineer verified, hide button & show date on both)
                     if (isVerified) {
-                        $('#btnVerifyCI').hide();
-                        $('#htmlVerifiedAtCI_Display').text(verifiedAtDate).show();
-                    } else if (isValidated) {
-                        $('#btnVerifyCI').prop('disabled', false).show();
-                        $('#htmlVerifiedAtCI_Display').hide();
+                        $('#btnVerifyCI, #btnVerifyEng').hide();
+                        $('#htmlVerifiedAtCI_Display, #htmlVerifiedAtEng_Display').text(verifiedAtDate).show();
                     } else {
-                        $('#btnVerifyCI').prop('disabled', true).show();
-                        $('#htmlVerifiedAtCI_Display').hide();
+                        const isEngineer = ["2", "6"].includes(localStorage.getItem("lvlI"));
+                        $('#btnVerifyCI').prop('disabled', !isValidated).show();
+                        $('#btnVerifyEng').prop('disabled', !(isValidated || isEngineer)).show();
+                        $('#htmlVerifiedAtCI_Display, #htmlVerifiedAtEng_Display').hide();
                     }
 
-                    // --- NORMAL SECTION (Validate Action) ---
+                    // Normal Section (Validate Action)
                     $('#htmlValidatedByPWNormal').text(validatorName);
                     if (isValidated) {
                         $('#btnValidateNormal').hide();
@@ -934,7 +951,7 @@
                     // 3. CAPTURE REPORT CODES FOR BUTTONS
                     // ==========================================
                     let uniqueReportCodes = [...new Set(data.map(i => (i.rpt_code || "").trim()).filter(i => i))];
-                    $('#btnVerifyCI, #btnValidateNormal').data('rpt-codes', uniqueReportCodes);
+                    $('#btnVerifyCI, #btnVerifyEng, #btnValidateNormal').data('rpt-codes', uniqueReportCodes);
 
                     // ==========================================
                     // 4. PREPARE & GROUP DATA (CHRONOLOGICAL NOTES)
@@ -946,8 +963,10 @@
 
                     const validStaffRow = data.find(i => (i.staff_name || i.Staff_Name || i.staffName));
                     const updatedByPerson = validStaffRow ? (validStaffRow.staff_name || validStaffRow.Staff_Name || validStaffRow.staffName).trim() : "-";
+                    const usesEightHourSchedule = ["krai", "gua musang", "pasir mas"].includes((section || "").trim().toLowerCase());
 
                     data.forEach(item => {
+                        const dailyTimeTaken = parseFloat(item.daily_timetaken) || 0;
                         let key = `${item.work_cat_id}_${item.work_name}`;
 
                         if (!groupedMap.has(key)) {
@@ -962,29 +981,34 @@
 
                         let existingRow = groupedMap.get(key);
 
-                        // Process all keys inside item
+                        // Process date columns and calculate the daily man-hours.
                         Object.keys(item).forEach(dateKey => {
                             const ignoredKeys = [
                                 "work_cat_id", "work_cat_name", "work_name", "TotalTime",
-                                "daily_additional", "Daily_Additional", "staff_name", "Staff_Name",
+                                "daily_additional", "Daily_Additional", "daily_timetaken", "Daily_Timetaken",
+                                "daily_time_taken", "Daily_Time_Taken", "staff_name", "Staff_Name",
                                 "staffName", "rpt_code", "rptCode", "Rpt_Code", "verified_by",
                                 "Verified_By", "verifiedBy", "verifier_name", "Verifier_Name",
                                 "verifierName", "verified_at", "Verified_At", "validated_name",
                                 "Validated_Name", "validated_at", "Validated_At", "validated_by"
                             ];
 
-                            // Check if key is a Date column (e.g., "05/07/2026")
-                            if (!ignoredKeys.some(k => dateKey.toLowerCase() === k.toLowerCase())) {
-                                let val = (parseFloat(item[dateKey]) || 0);
+                            if (!ignoredKeys.some(k => dateKey.toLowerCase() === k.toLowerCase()) && /^\d{2}\/\d{2}\/\d{4}$/.test(dateKey)) {
+                                const val = parseFloat(item[dateKey]) || 0;
+                                const parts = dateKey.split('/');
+                                const dateObj = new Date(parts[2], parts[1] - 1, parts[0]);
+                                const dayOfWeek = dateObj.getDay();
+                                const useTimeTaken = usesEightHourSchedule
+                                    ? dayOfWeek === 5 || dayOfWeek === 6
+                                    : dayOfWeek === 0 || dayOfWeek === 6;
+                                const multiplier = usesEightHourSchedule ? 8 : (dayOfWeek === 5 ? 5 : 8.75);
+                                const calculatedValue = val > 0
+                                    ? (useTimeTaken ? dailyTimeTaken : val * multiplier)
+                                    : 0;
 
-                                // Collect daily_additional and associate it with this dateKey entry
-                                let rawNote = item.daily_additional || item.Daily_Additional;
-                                if (val > 0 && rawNote && typeof rawNote === 'string' && rawNote.trim() !== '') {
-                                    const parts = dateKey.split('/');
-                                    const dateObj = new Date(parts[2], parts[1] - 1, parts[0]);
-
-                                    // Avoid duplicate identical notes for the same date entry
-                                    let exists = existingRow.notesList.some(n => n.text === rawNote.trim() && n.date.getTime() === dateObj.getTime());
+                                const rawNote = item.daily_additional || item.Daily_Additional;
+                                if (calculatedValue > 0 && rawNote && typeof rawNote === 'string' && rawNote.trim() !== '') {
+                                    const exists = existingRow.notesList.some(n => n.text === rawNote.trim() && n.date.getTime() === dateObj.getTime());
                                     if (!exists) {
                                         existingRow.notesList.push({
                                             date: dateObj,
@@ -993,12 +1017,8 @@
                                     }
                                 }
 
-                                if (val > 0) {
-                                    const parts = dateKey.split('/');
-                                    const multiplier = (new Date(parts[2], parts[1] - 1, parts[0]).getDay() >= 1 && new Date(parts[2], parts[1] - 1, parts[0]).getDay() <= 4) ? 8.75 : 5;
-                                    let calculatedValue = val * multiplier;
-
-                                    let existingDateVal = parseFloat(existingRow[dateKey]) || 0;
+                                if (calculatedValue > 0) {
+                                    const existingDateVal = parseFloat(existingRow[dateKey]) || 0;
                                     existingRow[dateKey] = existingDateVal + calculatedValue;
 
                                     existingRow.TotalTime += calculatedValue;

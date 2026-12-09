@@ -351,7 +351,8 @@ namespace emujv2Api.Controller
                     payloadList.Add(new WorkPlanDetailPayload
                     {
                         StaffNo = item.StaffNo,
-                        WorkDate = item.Date,      
+                        WorkDate = item.Date,
+                        RptCode = item.RptCode,
                         PlanCode = item.PlanCode
                     });
                 }

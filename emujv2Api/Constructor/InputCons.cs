@@ -84,6 +84,7 @@ namespace emujv2Api.Constructor
     {
         public string StaffNo { get; set; }
         public string WorkDate { get; set; }
+        public string RptCode { get; set; }
         public string PlanCode { get; set; }
     }
 

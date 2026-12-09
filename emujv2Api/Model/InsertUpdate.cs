@@ -455,6 +455,8 @@ namespace emujv2Api.Model
         public string UpdateWorkPlan(string UpdBy, List<WorkPlanDetailPayload> detailsList)
         {
             if (detailsList == null || detailsList.Count == 0) return "0";
+            if (detailsList.Any(row => row == null || string.IsNullOrWhiteSpace(row.RptCode)))
+                return "Report code is required for every work-plan update.";
 
             MsSql DbCon = new MsSql();
             string Salah = "";
@@ -471,11 +473,13 @@ namespace emujv2Api.Model
                 SqlStr.Append(" updated_by = @UpdBy ");
                 SqlStr.Append(" WHERE staff_no = @StaffNo ");
                 SqlStr.Append(" AND work_date = @WorkDate ");
+                SqlStr.Append(" AND rpt_code = @RptCode ");
 
                 ParamTmp.Add("@PlanCode", row.PlanCode ?? (object)DBNull.Value);
                 ParamTmp.Add("@StaffNo", row.StaffNo);
                 ParamTmp.Add("@UpdBy", UpdBy);
                 ParamTmp.Add("@WorkDate", row.WorkDate);
+                ParamTmp.Add("@RptCode", row.RptCode);
 
                 DbCon.ExecuteReader(SqlStr.ToString(), ParamTmp, Conn.emujConn, ref Salah);
 

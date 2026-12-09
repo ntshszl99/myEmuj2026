@@ -1,0 +1,1629 @@
+﻿
+@{
+    ViewBag.Title = "R2WeeklyProgress";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .datepicker-container .daterangepicker {
+        left: 0 !important;
+        right: auto !important;
+        width: auto !important;
+        min-width: 250px; /* Adjust based on your preferred calendar size */
+    }
+</style>
+
+<div class="app-content main-content">
+    <div class="side-app">
+        <div class="container-fluid main-container">
+            <!--Page header-->
+            <div class="page-header">
+                <div class="page-leftheader">
+                    <h4 class="page-title">R2 Weekly Progress</h4>
+                </div>
+            </div>
+            <div class="" id="contentAdmin">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="mb-3 m-0">
+                            <div class="row">
+                                <div class="col-4">
+                                    <label class="mt-3 form-label">KMUJ</label>
+                                    <select id="kmuj" class="form-control form-select select2">
+                                        <option value="-0">Select KMUJ</option>
+                                    </select>
+                                </div>
+                                <div class="col-4">
+                                    <label class="mt-3 form-label">Section</label>
+                                    <select id="section" class="form-control form-select select2">
+                                        <option value="-0">Select Section</option>
+                                    </select>
+                                </div>
+                                <div class="col-3">
+                                    <label class="mt-3 form-label">Date (From - To)</label>
+                                    <div class="input-group">
+                                        <div class="input-group-append">
+                                            <span class="input-group-text"><i class=" mt-1 mb-1 fa fa-solid fa fa-calendar font-20"></i></span>
+                                        </div>
+                                        <input type="text" class="form-control" id="txtDate" name="txtDate" required="required" autocomplete="off" />
+                                    </div>
+                                </div>
+                                <div class="col-1">
+                                    <label class="mt-3 form-label text-white">.</label>
+                                    <button id="btnSearch" class="btn btn-primary">Search</button>
+                                </div>
+                                <div class="card-body">
+                                    <div class="col-lg-12">
+                                        <div class="col-4">
+                                            <div id="selectedValues" class="mb-3"></div>
+                                        </div>
+
+                                        <div class="table-responsive table-lg">
+                                            <table id="tableRep" class="table table-bordered text-nowrap hover">
+                                                <thead></thead>
+                                                <tbody></tbody>
+                                            </table>
+                                        </div>
+
+                                        <table class="table table-bordered table-striped mt-5" id="summarySectionTable">
+                                            <thead>
+                                                <tr class="table-warning font-weight-bold">
+                                                    <th colspan="3" class="text-left">SUMMARY CALCULATIONS</th>
+                                                </tr>
+                                                <tr class="text-center">
+                                                    <th scope="col" style="width: 50%;">Description</th>
+                                                    <th scope="col" style="width: 25%;">Value</th>
+                                                    <th scope="col" style="width: 25%;">Percentage</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>Total Man-Hours for the Gangs</td>
+                                                    <td><span id="totalHours"></span> Mhrs</td>
+                                                    <td>-</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>On Track Works</td>
+                                                    <td><span id="totalOnTrackWorks"></span> Mhrs</td>
+                                                    <td><span id="perOnTrack"></span> %</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Off Track Works</td>
+                                                    <td><span id="totalOffTrackWorks"></span> Mhrs</td>
+                                                    <td><span id="perOffTrack"></span> %</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Others</td>
+                                                    <td><span id="totalSpecificCategories"></span> Mhrs</td>
+                                                    <td><span id="perOthers"></span> %</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Total</td>
+                                                    <td>-</td>
+                                                    <td><span id="veryLastTotal"></span> %</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Prepared By PWI On</td>
+                                                    <td><span id="htmlPreparedByPWI">-</span></td>
+                                                    <td><span id="htmlPreparedAt">-</span></td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Verified By PW/KMUJ On</td>
+                                                    <td style="vertical-align: middle;">
+                                                        <span id="htmlVerifiedByPW">-</span>
+                                                    </td>
+                                                    <td style="width: 25%; vertical-align: middle;">
+                                                        <span id="htmlVerifiedAt">-</span>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ENGINEER SECTION -->
+            <div id="contentEngineer">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row mb-3 align-items-end">
+                            <div class="col-md-4">
+                                <label for="kmujEng" class="form-label">KMUJ</label>
+                                <select id="kmujEng" class="form-control form-select select2">
+                                    <option value="-0">Select KMUJ</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="sectionEng" class="form-label">Section</label>
+                                <select id="sectionEng" class="form-control form-select select2">
+                                    <option value="-0">Select Section</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="txtDateEng" class="form-label">Date (From - To)</label>
+                                <div class="input-group">
+                                    <div class="input-group-append">
+                                        <span class="input-group-text"><i class="mt-1 mb-1 fa fa-solid fa-calendar font-20"></i></span>
+                                    </div>
+                                    <input type="text" class="form-control" id="txtDateEng" name="txtDateEng" required="required" autocomplete="off" />
+                                </div>
+                            </div>
+                            <div class="col-md-1">
+                                <button id="btnSearchEng" class="btn btn-primary w-100">Search</button>
+                            </div>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="col-12">
+                                <div id="selectedValuesEng" class="mb-3"></div>
+
+                                <div class="table-responsive table-lg">
+                                    <table id="tableRepEng" class="table table-bordered text-nowrap hover">
+                                        <thead></thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+
+                                <table class="table table-bordered table-striped mt-5" id="summarySectionTableEng">
+                                    <thead>
+                                        <tr class="table-warning font-weight-bold">
+                                            <th colspan="3" class="text-left">SUMMARY CALCULATIONS</th>
+                                        </tr>
+                                        <tr class="text-center">
+                                            <th scope="col" style="width: 50%;">Description</th>
+                                            <th scope="col" style="width: 25%;">Value</th>
+                                            <th scope="col" style="width: 25%;">Percentage</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Total Man-Hours for the Gangs</td>
+                                            <td><span id="totalHoursEng"></span> Mhrs</td>
+                                            <td>-</td>
+                                        </tr>
+                                        <tr>
+                                            <td>On Track Works</td>
+                                            <td><span id="totalOnTrackWorksEng"></span> Mhrs</td>
+                                            <td><span id="perOnTrackEng"></span> %</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Off Track Works</td>
+                                            <td><span id="totalOffTrackWorksEng"></span> Mhrs</td>
+                                            <td><span id="perOffTrackEng"></span> %</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Others</td>
+                                            <td><span id="totalSpecificCategoriesEng"></span> Mhrs</td>
+                                            <td><span id="perOthersEng"></span> %</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Total</td>
+                                            <td>-</td>
+                                            <td><span id="veryLastTotalEng"></span> %</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Prepared By PWI On</td>
+                                            <td><span id="htmlPreparedByPWIEng">-</span></td>
+                                            <td><span id="htmlPreparedAtEng"></span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Verified By JW/KMUJ On</td>
+                                            <td style="vertical-align: middle;">
+                                                <span id="htmlVerifiedByPWEng">-</span>
+                                            </td>
+                                            <td id="tdVerifyActionEng" style="width: 150px; vertical-align: middle;">
+                                                <button type="button" id="btnVerifyEng" class="btn btn-sm btn-success w-100" style="font-size: 13px;">Verify</button>
+                                                <span id="htmlVerifiedAtEng_Display"></span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CI SECTION -->
+            <div id="contentCI">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row mb-3 align-items-end">
+                            <div class="col-md-5">
+                                <label for="sectionCI" class="form-label">Section</label>
+                                <select id="sectionCI" class="form-control form-select select2">
+                                    <option value="-0">Select Section</option>
+                                </select>
+                            </div>
+                            <div class="col-md-5">
+                                <label for="txtDateCI" class="form-label">Date (From - To)</label>
+                                <div class="datepicker-container position-relative">
+                                    <div class="input-group">
+                                        <div class="input-group-append">
+                                            <span class="input-group-text"><i class="mt-1 mb-1 fa fa-solid fa-calendar font-20"></i></span>
+                                        </div>
+                                        <input type="text" class="form-control" id="txtDateCI" name="txtDateCI" required="required" autocomplete="off" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <button id="btnSearchCI" class="btn btn-primary w-100">Search</button>
+                            </div>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="col-12">
+                                <div id="selectedValuesCI" class="mb-3"></div>
+
+                                <div class="table-responsive table-lg">
+                                    <table id="tableRepCI" class="table table-bordered text-nowrap hover">
+                                        <thead></thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+
+                                <table class="table table-bordered table-striped mt-5" id="summarySectionTableCI">
+                                    <thead>
+                                        <tr class="table-warning font-weight-bold">
+                                            <th colspan="3" class="text-left">SUMMARY CALCULATIONS</th>
+                                        </tr>
+                                        <tr class="text-center">
+                                            <th scope="col" style="width: 50%;">Description</th>
+                                            <th scope="col" style="width: 25%;">Value</th>
+                                            <th scope="col" style="width: 25%;">Percentage</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Total Man-Hours for the Gangs</td>
+                                            <td><span id="totalHoursCI"></span> Mhrs</td>
+                                            <td>-</td>
+                                        </tr>
+                                        <tr>
+                                            <td>On Track Works</td>
+                                            <td><span id="totalOnTrackWorksCI"></span> Mhrs</td>
+                                            <td><span id="perOnTrackCI"></span> %</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Off Track Works</td>
+                                            <td><span id="totalOffTrackWorksCI"></span> Mhrs</td>
+                                            <td><span id="perOffTrackCI"></span> %</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Others</td>
+                                            <td><span id="totalSpecificCategoriesCI"></span> Mhrs</td>
+                                            <td><span id="perOthersCI"></span> %</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Total</td>
+                                            <td>-</td>
+                                            <td><span id="veryLastTotalCI"></span> %</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Validated By PWI On</td>
+                                            <td id="htmlValidatedByPWI_CI">-</td>
+                                            <td><span id="htmlValidatedAtCI"></span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Verified By JW/KMUJ On</td>
+                                            <td style="vertical-align: middle;">
+                                                <span id="htmlVerifiedByPWCI">-</span>
+                                            </td>
+                                            <td id="tdVerifyActionCI" style="width: 150px; vertical-align: middle;">
+                                                <button type="button" id="btnVerifyCI" class="btn btn-sm btn-success w-100" style="font-size: 13px;">Verify</button>
+                                                <span id="htmlVerifiedAtCI_Display"></span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NORMAL SECTION -->
+            <div id="contentNormal">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row mb-3 justify-content-end align-items-end">
+                            <div class="col-md-3">
+                                <label for="txtDateNormal" class="form-label">Date (From - To)</label>
+                                <div class="input-group">
+                                    <div class="input-group-append">
+                                        <span class="input-group-text"><i class="mt-1 mb-1 fa fa-solid fa-calendar font-20"></i></span>
+                                    </div>
+                                    <input type="text" class="form-control" id="txtDateNormal" name="txtDateNormal" required="required" autocomplete="off" />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="d-grid">
+                                    <button id="btnSearchNormal" class="btn btn-primary px-3">Search</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="col-12">
+                                <div id="selectedValuesNormal" class="mb-3"></div>
+
+                                <div class="table-responsive table-lg">
+                                    <table id="tableRepNormal" class="table table-bordered text-nowrap hover">
+                                        <thead></thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+
+                                <table class="table table-bordered table-striped mt-5" id="summarySectionTableNormal">
+                                    <thead>
+                                        <tr class="table-warning font-weight-bold">
+                                            <th colspan="3" class="text-left">SUMMARY CALCULATIONS</th>
+                                        </tr>
+                                        <tr class="text-center">
+                                            <th scope="col" style="width: 50%;">Description</th>
+                                            <th scope="col" style="width: 25%;">Value</th>
+                                            <th scope="col" style="width: 25%;">Percentage</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Total Man-Hours for the Gangs</td>
+                                            <td><span id="totalHoursNormal"></span> Mhrs</td>
+                                            <td>-</td>
+                                        </tr>
+                                        <tr>
+                                            <td>On Track Works</td>
+                                            <td><span id="totalOnTrackWorksNormal"></span> Mhrs</td>
+                                            <td><span id="perOnTrackNormal"></span> %</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Off Track Works</td>
+                                            <td><span id="totalOffTrackWorksNormal"></span> Mhrs</td>
+                                            <td><span id="perOffTrackNormal"></span> %</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Others</td>
+                                            <td><span id="totalSpecificCategoriesNormal"></span> Mhrs</td>
+                                            <td><span id="perOthersNormal"></span> %</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Total</td>
+                                            <td>-</td>
+                                            <td><span id="veryLastTotalNormal"></span> %</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Validated By PWI On</td>
+                                            <td style="vertical-align: middle;">
+                                                <span id="htmlValidatedByPWNormal">-</span>
+                                            </td>
+                                            <td id="tdValidateActionNormal" style="width: 150px; vertical-align: middle;">
+                                                <button type="button" id="btnValidateNormal" class="btn btn-sm btn-success w-100" style="font-size: 13px;">Validate</button>
+                                                <span id="htmlValidatedAtNormal"></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Verified By JW/KMUJ On</td>
+                                            <td id="htmlVerifiedByPWNormal_ReadOnly">-</td>
+                                            <td><span id="htmlVerifiedAtNormal_ReadOnly"></span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="container-fluid" id="contentOthers">
+                <div class="card border-0 shadow-sm ">
+                    <div class="card-body p-4 text-center mt-5 mb-5">
+                        <div class="d-inline-flex align-items-center justify-content-center bg-danger-subtle text-danger rounded-circle p-3 mb-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="bi bi-exclamation-triangle" viewBox="0 0 16 16">
+                                <path d="M7.938 2.016A.13.13 0 0 1 8.002 2a.13.13 0 0 1 .063.016.15.15 0 0 1 .054.057l6.857 11.667c.036.06.035.124.002.183a.2.2 0 0 1-.054.06c-.01.006-.017.01-.023.013a.17.17 0 0 1-.054.015H1.515a.17.17 0 0 1-.054-.015 1 1 0 0 1-.023-.013.2.2 0 0 1-.054-.06.18.18 0 0 1 .002-.183L8.244 2.073a.15.15 0 0 1 .054-.057zm1.044-.45a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767z" />
+                                <path d="M7.002 12a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 5.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z" />
+                            </svg>
+                        </div>
+
+                        <h4 class="fw-bold text-dark mb-2">Access Denied</h4>
+                        <p class="text-secondary mb-0">Sorry, you do not have permission to view this section.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section scripts{
+    <script src="~/assets/scripts/dashboard.js"></script>
+    <script src="~/assets/plugins/daterangepicker/daterangepicker.js"></script>
+    <script src="~/assets/plugins/select2/select2.min.js"></script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            checkSess();
+            listKMUJonReg();
+            listSection();
+            listKMUJ();
+
+            var lvl = localStorage.getItem("lvlI");
+
+            $("#contentAdmin, #contentEngineer, #contentCI, #contentNormal, #contentOthers").hide();
+
+            if (lvl === "1" || lvl === "5") {
+                $("#contentAdmin").show();
+
+                $('#txtDate').daterangepicker({
+                    autoUpdateInput: false,
+                    singleDatePicker: true,
+                    minYear: 2021,
+                    locale: { format: 'DD/MM/YYYY' }
+                });
+
+                $('#txtDate').on('apply.daterangepicker', function (ev, picker) {
+                    var newEndDate = moment(picker.startDate).add(6, 'days');
+                    $(this).data('daterangepicker').setEndDate(newEndDate);
+                    var sdate = picker.startDate.format('YYYY/MM/DD');
+                    var edate = newEndDate.format('YYYY/MM/DD');
+                    $(this).val(picker.startDate.format('DD/MM/YYYY') + ' - ' + newEndDate.format('DD/MM/YYYY'));
+                    localStorage.setItem("selHar", sdate);
+                    localStorage.setItem("selHarE", edate);
+                });
+
+                $("#kmuj, #section").on('change', function () {
+                    localStorage.removeItem("selHar");
+                    localStorage.removeItem("selHarE");
+                    $('#txtDate').val('');
+                    var drp = $('#txtDate').data('daterangepicker');
+                    drp.setStartDate(moment());
+                    drp.setEndDate(moment());
+                });
+
+                $('#kmuj').on('change', function (e, selectedSectionValue) {
+                    var selectedKmuj = $(this).find('option:selected').text();
+                    var selectedKmujVal = $(this).val();
+
+                    if (selectedKmujVal && selectedKmujVal !== "-0" && !selectedKmuj.includes("Select KMUJ")) {
+                        $('#section').prop('disabled', false).trigger('change.select2');
+                        listSection(selectedKmuj, selectedSectionValue);
+                    } else {
+                        $('#section').html('<option value="-0">Select Section</option>').prop('disabled', true).trigger('change').trigger('change.select2');
+                    }
+                });
+
+                $('#btnSearch').on('click', function () {
+                    var kmj = $("#kmuj option:selected").text();
+                    var scn = $("#section option:selected").text();
+                    localStorage.setItem("selKmj", kmj);
+                    localStorage.setItem("selScn", scn);
+                    var sdate = localStorage.getItem("selHar") || "";
+                    var edate = localStorage.getItem("selHarE") || "";
+                    listReports(kmj, scn, sdate, edate);
+                    salertSave(sdate !== "" ? 'Searching for: ' + sdate + ' to ' + edate : 'Searching all dates for ' + kmj);
+                });
+            }
+
+            else if (lvl === "2" || lvl === "6") {
+                $("#contentEngineer").show();
+
+                console.log("Full LocalStorage:", localStorage);
+                var rgn = localStorage.getItem("usrR");
+                console.log("Value of usrR:", rgn);
+
+                listKMUJonReg(rgn, '#kmujEng');
+
+                $('#txtDateEng').daterangepicker({
+                    autoUpdateInput: false,
+                    singleDatePicker: true,
+                    minYear: 2021,
+                    locale: { format: 'DD/MM/YYYY' }
+                });
+
+                $('#txtDateEng').on('apply.daterangepicker', function (ev, picker) {
+                    var newEndDate = moment(picker.startDate).add(6, 'days');
+                    $(this).data('daterangepicker').setEndDate(newEndDate);
+                    var sdate = picker.startDate.format('YYYY/MM/DD');
+                    var edate = newEndDate.format('YYYY/MM/DD');
+                    $(this).val(picker.startDate.format('DD/MM/YYYY') + ' - ' + newEndDate.format('DD/MM/YYYY'));
+                    localStorage.setItem("selHar", sdate);
+                    localStorage.setItem("selHarE", edate);
+                });
+
+                $("#kmujEng, #sectionEng").on('change', function () {
+                    localStorage.removeItem("selHar");
+                    localStorage.removeItem("selHarE");
+                    $('#txtDateEng').val('');
+                    var drp = $('#txtDateEng').data('daterangepicker');
+                    if (drp) {
+                        drp.setStartDate(moment());
+                        drp.setEndDate(moment());
+                    }
+                });
+
+                $('#kmujEng').on('change', function (e, selectedSectionValue) {
+                    var selectedKmuj = $(this).find('option:selected').text();
+                    var selectedKmujVal = $(this).val();
+
+                    if (selectedKmujVal && selectedKmujVal !== "-0" && !selectedKmuj.includes("Select KMUJ")) {
+                        $('#sectionEng').prop('disabled', false).trigger('change.select2');
+                        listSection(selectedKmuj, selectedSectionValue);
+                    } else {
+                        $('#sectionEng').html('<option value="-0">Select Section</option>').prop('disabled', true).trigger('change').trigger('change.select2');
+                    }
+                });
+
+                $('#btnSearchEng').on('click', function () {
+                    var kmj = $("#kmujEng option:selected").text();
+                    var scn = $("#sectionEng option:selected").text();
+                    localStorage.setItem("selKmj", kmj);
+                    localStorage.setItem("selScn", scn);
+                    var sdate = localStorage.getItem("selHar") || "";
+                    var edate = localStorage.getItem("selHarE") || "";
+                    listReports(kmj, scn, sdate, edate);
+                    salertSave(sdate !== "" ? 'Searching for: ' + sdate + ' to ' + edate : 'Searching all dates for ' + kmj);
+                });
+
+                // ADDED: Verify click handler for Engineer role
+                $('#btnVerifyEng').off('click').on('click', function () {
+                    let rptCodesArray = $(this).data('rpt-codes');
+                    if (!rptCodesArray || !Array.isArray(rptCodesArray) || rptCodesArray.length === 0) {
+                        alert("Report reference codes not found.");
+                        return;
+                    }
+                    executeReportVerification(rptCodesArray.join(','));
+                });
+            }
+
+            else if (lvl === "3") {
+                $("#contentCI").show();
+
+                console.log("Full LocalStorage:", localStorage);
+                var kmj = localStorage.getItem("kmuj");
+                console.log("Value of kmuj:", kmj);
+
+                listSection(kmj, '#sectionCI');
+
+                if (kmj === null) {
+                    console.warn("DEBUG: 'kmuj' is missing! Check where you set this value.");
+                }
+
+                $('#txtDateCI').daterangepicker({
+                    autoUpdateInput: false,
+                    singleDatePicker: true,
+                    minYear: 2021,
+                    locale: { format: 'DD/MM/YYYY' },
+                    parentEl: '.datepicker-container',
+                    drops: 'auto', // Can be set explicitly to 'down' if auto fails
+                    opens: 'left'
+                });
+
+                $('#txtDateCI').on('apply.daterangepicker', function (ev, picker) {
+                    var newEndDate = moment(picker.startDate).add(6, 'days');
+                    $(this).data('daterangepicker').setEndDate(newEndDate);
+                    var sdate = picker.startDate.format('YYYY/MM/DD');
+                    var edate = newEndDate.format('YYYY/MM/DD');
+                    $(this).val(picker.startDate.format('DD/MM/YYYY') + ' - ' + newEndDate.format('DD/MM/YYYY'));
+                    localStorage.setItem("selHar", sdate);
+                    localStorage.setItem("selHarE", edate);
+                });
+
+                $("#sectionCI").on('change', function () {
+                    localStorage.removeItem("selHar");
+                    localStorage.removeItem("selHarE");
+                    $('#txtDateCI').val('');
+                    var drp = $('#txtDateCI').data('daterangepicker');
+                    drp.setStartDate(moment());
+                    drp.setEndDate(moment());
+                });
+
+                $('#btnSearchCI').on('click', function () {
+                    var scn = $("#sectionCI option:selected").text();
+                    localStorage.setItem("selScn", scn);
+                    var sdate = localStorage.getItem("selHar") || "";
+                    var edate = localStorage.getItem("selHarE") || "";
+                    listReports(kmj, scn, sdate, edate);
+                    salertSave(sdate !== "" ? 'Searching for: ' + sdate + ' to ' + edate : 'Searching all dates for ' + kmj);
+                });
+
+                $('#btnVerifyCI').off('click').on('click', function () {
+                    let rptCodesArray = $(this).data('rpt-codes');
+                    if (!rptCodesArray || !Array.isArray(rptCodesArray) || rptCodesArray.length === 0) {
+                        alert("Report reference codes not found.");
+                        return;
+                    }
+                    executeReportVerification(rptCodesArray.join(','));
+                });
+            }
+
+
+            else if (lvl === "4") {
+                $("#contentNormal").show();
+
+                $('#txtDateNormal').daterangepicker({
+                    autoUpdateInput: false,
+                    singleDatePicker: true,
+                    minYear: 2021,
+                    locale: { format: 'DD/MM/YYYY' }
+                });
+
+                $('#txtDateNormal').on('apply.daterangepicker', function (ev, picker) {
+                    var newEndDate = moment(picker.startDate).add(6, 'days');
+                    $(this).data('daterangepicker').setEndDate(newEndDate);
+                    localStorage.setItem("selHar", picker.startDate.format('YYYY/MM/DD'));
+                    localStorage.setItem("selHarE", newEndDate.format('YYYY/MM/DD'));
+                    $(this).val(picker.startDate.format('DD/MM/YYYY') + ' - ' + newEndDate.format('DD/MM/YYYY'));
+                });
+
+                $('#btnSearchNormal').on('click', function () {
+                    var scn = localStorage.getItem("scn") || "";
+                    var kmj = localStorage.getItem("kmuj") || "All Departments";
+                    listReports(kmj, scn, localStorage.getItem("selHar") || "", localStorage.getItem("selHarE") || "");
+                    salertSave('Searching for reports in ' + kmj);
+                });
+
+                $('#btnValidateNormal').off('click').on('click', function () {
+                    let rptCodesArray = $(this).data('rpt-codes');
+                    if (!rptCodesArray || !Array.isArray(rptCodesArray) || rptCodesArray.length === 0) {
+                        alert("Report reference codes not found.");
+                        return;
+                    }
+                    executeReportValidation(rptCodesArray.join(','));
+                });
+            }
+
+            else {
+                $("#contentOthers").show();
+
+            }
+        });
+
+
+
+        function listKMUJonReg(region, targetID) {
+            $.ajax({
+                url: linkDepan + "RegMalay?Region=" + region,
+                dataType: "json",
+                beforeSend: function (request) {
+                    request.setRequestHeader("Token", localStorage.getItem('main'));
+                },
+                success: function (data) {
+                    var $target = $(targetID); // Use the specific target provided
+                    var auxArr = ["<option value='-0'>Select KMUJ</option>"];
+
+                    if (data && data.length >= 1) {
+                        $.each(data, function (index, value) {
+                            auxArr.push("<option value='" + value.kmuj_value + "'>" + value.kmuj_name + "</option>");
+                        });
+                        $target.html(auxArr.join('')).prop('disabled', false);
+                    } else {
+                        $target.html('<option value="-0">Select KMUJ</option>').prop('disabled', true);
+                    }
+
+                    // REFRESH SELECT2
+                    if ($target.hasClass("select2-hidden-accessible")) {
+                        $target.trigger('change.select2');
+                    }
+                }
+            });
+        }
+
+        // Helper: Fetch Section List
+        function listSection(kmuj, selectedSectionValue) {
+            if (!kmuj || kmuj === "Select KMUJ") return;
+            $.ajax({
+                url: linkDepan + "Kmuj?Kmuj=" + encodeURIComponent(kmuj),
+                dataType: "json",
+                beforeSend: (req) => req.setRequestHeader("Token", localStorage.getItem('main')),
+                success: function (data) {
+                    var auxArr = ["<option value='-0'>Select Section</option>"];
+                    if (data && data.length > 0) {
+                        $.each(data, (i, v) => auxArr.push("<option value='" + v.section_val + "'>" + v.section_name + "</option>"));
+                        $('#section, #sectionEng, #sectionCI').html(auxArr.join('')).prop('disabled', false);
+                        if (selectedSectionValue) $('#section').val(selectedSectionValue);
+                    } else {
+                        $('#section, #sectionEng, #sectionCI').html(auxArr.join('')).addClass("is-invalid").prop('disabled', true);
+                    }
+                    $('#section, #sectionEng, #sectionCI').trigger('change').trigger('change.select2');
+                },
+                error: () => swarning()
+            });
+        }
+
+        // Helper: Fetch KMUJ List
+        function listKMUJ() {
+            $.ajax({
+                url: linkDepan + "KMUJList",
+                dataType: "json",
+                beforeSend: (req) => req.setRequestHeader("Token", localStorage.getItem('main')),
+                success: function (data) {
+                    var $kmuj = $('#kmuj');
+                    $kmuj.find('option:not([value="-0"])').remove();
+                    if (data && data.length > 0) {
+                        var arr = [];
+                        $.each(data, (i, v) => arr.push("<option value='" + v.kmuj_id + "'>" + v.kmuj_name + "</option>"));
+                        $kmuj.append(arr.join(''));
+                    }
+                },
+                error: () => swarning()
+            });
+        }
+
+        function executeReportVerification(commaSeparatedRptCodes) {
+            let currentUserId = localStorage.getItem('usrI');
+
+            if (!currentUserId) {
+                Swal.fire({ title: 'Error!', text: 'Unable to identify active user session.', icon: 'error' });
+                return;
+            }
+
+            $.ajax({
+                url: linkDepan + "UpdateVerifier",
+                type: 'POST',
+                contentType: 'application/json',
+                beforeSend: function (request) {
+                    request.setRequestHeader("Token", localStorage.getItem('main'));
+                },
+                data: JSON.stringify({
+                    VerifiedBy: currentUserId,
+                    RptCode: commaSeparatedRptCodes
+                }),
+                success: function (response) {
+                    let res = typeof response === "string" ? JSON.parse(response) : response;
+
+                    if (res.status === "00" || res === "0") {
+                        Swal.fire({ title: 'Success!', text: 'Reports verified successfully.', icon: 'success' });
+                        refreshActiveView();
+                    } else {
+                        Swal.fire({ title: 'Error!', text: 'Update failed: ' + (res.StatusDetail || 'Unknown error'), icon: 'error' });
+                    }
+                },
+                error: function (xhr) {
+                    let errorText = xhr.responseJSON && xhr.responseJSON.StatusDetail ? xhr.responseJSON.StatusDetail : "Server connection error.";
+                    console.error("Critical server error:", xhr);
+                    Swal.fire({ title: 'Error!', text: 'Update failed: ' + errorText, icon: 'error' });
+                }
+            });
+        }
+
+        function executeReportValidation(commaSeparatedRptCodes) {
+            let currentUserId = localStorage.getItem('usrI');
+
+            if (!currentUserId) {
+                Swal.fire({ title: 'Error!', text: 'Unable to identify active user session.', icon: 'error' });
+                return;
+            }
+
+            $.ajax({
+                url: linkDepan + "UpdateValidator",
+                type: 'POST',
+                contentType: 'application/json',
+                beforeSend: function (request) {
+                    request.setRequestHeader("Token", localStorage.getItem('main'));
+                },
+                data: JSON.stringify({
+                    ValidatedBy: currentUserId,
+                    RptCode: commaSeparatedRptCodes
+                }),
+                success: function (response) {
+                    let res = typeof response === "string" ? JSON.parse(response) : response;
+
+                    if (res.status === "00" || res === "0") {
+                        Swal.fire({ title: 'Success!', text: 'Reports validated successfully.', icon: 'success' });
+                        refreshActiveView();
+                    } else {
+                        Swal.fire({ title: 'Error!', text: 'Update failed: ' + (res.StatusDetail || 'Unknown error'), icon: 'error' });
+                    }
+                },
+                error: function (xhr) {
+                    let errorText = xhr.responseJSON && xhr.responseJSON.StatusDetail ? xhr.responseJSON.StatusDetail : "Server connection error.";
+                    console.error("Critical server error:", xhr);
+                    Swal.fire({ title: 'Error!', text: 'Update failed: ' + errorText, icon: 'error' });
+                }
+            });
+        }
+
+        // Optional Helper to keep UI refresh clean and out of repeated code blocks
+        function refreshActiveView() {
+            if ($('#btnSearch').is(':visible')) {
+                $('#btnSearch').click();
+            } else if ($('#btnSearchNormal').is(':visible')) {
+                $('#btnSearchNormal').click();
+            } else if ($('#btnSearchEng').is(':visible')) {
+                $('#btnSearchEng').click();
+            } else if ($('#btnSearchCI').is(':visible')) {
+                $('#btnSearchCI').click();
+            } else {
+                window.location.reload();
+            }
+        }
+
+        function listReports(kmuj, section, sdate, edate) {
+            $.ajax({
+                url: linkDepan + "GetKerja?&Kmuj=" + kmuj + "&Section=" + section + "&SDate=" + sdate + "&Edate=" + edate,
+                type: 'GET',
+                dataType: 'json',
+                beforeSend: function (request) {
+                    request.setRequestHeader("Token", localStorage.getItem('main'));
+                },
+                success: function (data) {
+                    // Clear and destroy existing tables to prevent re-initialization errors
+                    if ($.fn.DataTable.isDataTable('#tableRep, #tableRepNormal, #tableRepEng, #tableRepCI')) {
+                        $('#tableRep, #tableRepNormal, #tableRepEng, #tableRepCI').DataTable().clear().destroy();
+                    }
+
+                    if (!data || !Array.isArray(data) || !data.length) {
+                        console.warn('No data returned.');
+                        initializeEmptyTables();
+                        return;
+                    }
+
+                    // ==========================================
+                    // 1. RESOLVE VERIFIER & VALIDATOR INFO
+                    // ==========================================
+                    const validRow = data.find(item =>
+                        (item.verifier_name || item.Verifier_Name || "").trim() !== '' ||
+                        (item.validated_name || item.Validated_Name || "").trim() !== ''
+                    ) || data[0];
+
+                    // Helper function to format date to dd/mm/yyyy hh:mm
+                    function formatToCustomDateTime(rawDate) {
+                        if (!rawDate) return "";
+                        const d = new Date(rawDate);
+                        if (isNaN(d.getTime())) return "";
+
+                        const day = String(d.getDate()).padStart(2, '0');
+                        const month = String(d.getMonth() + 1).padStart(2, '0');
+                        const year = d.getFullYear();
+
+                        const hours = String(d.getHours()).padStart(2, '0');
+                        const minutes = String(d.getMinutes()).padStart(2, '0');
+
+                        return `${day}/${month}/${year} ${hours}:${minutes}`;
+                    }
+
+                    let verifierName = (validRow.verifier_name || validRow.Verifier_Name || "").trim() || "-";
+                    let verifiedAtDate = "";
+                    const rawVerifyDate = validRow.verified_at || validRow.Verified_At;
+                    if (rawVerifyDate && verifierName !== "-") {
+                        verifiedAtDate = formatToCustomDateTime(rawVerifyDate);
+                    }
+
+                    let validatorName = (validRow.validated_name || validRow.Validated_Name || "").trim() || "-";
+                    let validatedAtDate = "";
+                    const rawValidateDate = validRow.validated_at || validRow.Validated_At;
+                    if (rawValidateDate && validatorName !== "-") {
+                        validatedAtDate = formatToCustomDateTime(rawValidateDate);
+                    }
+
+                    // ==========================================
+                    // 2. CONDITIONAL BUTTON & TEXT DISPLAY
+                    // ==========================================
+                    const isValidated = validatorName !== "-" && validatedAtDate !== "";
+                    const isVerified = verifierName !== "-" && verifiedAtDate !== "";
+
+                    // Admin Section
+                    $('#htmlPreparedByPWI').text(validatorName);
+                    $('#htmlPreparedAt').text(validatedAtDate);
+                    $('#htmlVerifiedByPW').text(verifierName);
+                    $('#htmlVerifiedAt').text(verifiedAtDate);
+
+                    // Engineer Section
+                    $('#htmlPreparedByPWIEng').text(validatorName);
+                    $('#htmlPreparedAtEng').text(validatedAtDate);
+                    $('#htmlVerifiedByPWEng').text(verifierName);
+
+                    // CI Section
+                    $('#htmlValidatedByPWI_CI').text(validatorName);
+                    $('#htmlValidatedAtCI').text(validatedAtDate);
+                    $('#htmlVerifiedByPWCI').text(verifierName);
+
+                    // Shared Verification State (If either CI or Engineer verified, hide button & show date on both)
+                    if (isVerified) {
+                        $('#btnVerifyCI, #btnVerifyEng').hide();
+                        $('#htmlVerifiedAtCI_Display, #htmlVerifiedAtEng_Display').text(verifiedAtDate).show();
+                    } else if (isValidated) {
+                        $('#btnVerifyCI, #btnVerifyEng').prop('disabled', false).show();
+                        $('#htmlVerifiedAtCI_Display, #htmlVerifiedAtEng_Display').hide();
+                    } else {
+                        $('#btnVerifyCI, #btnVerifyEng').prop('disabled', true).show();
+                        $('#htmlVerifiedAtCI_Display, #htmlVerifiedAtEng_Display').hide();
+                    }
+
+                    // Normal Section (Validate Action)
+                    $('#htmlValidatedByPWNormal').text(validatorName);
+                    if (isValidated) {
+                        $('#btnValidateNormal').hide();
+                        $('#htmlValidatedAtNormal').text(validatedAtDate).show();
+                    } else {
+                        $('#btnValidateNormal').show();
+                        $('#htmlValidatedAtNormal').hide();
+                    }
+                    $('#htmlVerifiedByPWNormal_ReadOnly').text(verifierName);
+                    $('#htmlVerifiedAtNormal_ReadOnly').text(verifiedAtDate);
+
+                    // ==========================================
+                    // 3. CAPTURE REPORT CODES FOR BUTTONS
+                    // ==========================================
+                    let uniqueReportCodes = [...new Set(data.map(i => (i.rpt_code || "").trim()).filter(i => i))];
+                    $('#btnVerifyCI, #btnVerifyEng, #btnValidateNormal').data('rpt-codes', uniqueReportCodes);
+
+                    // ==========================================
+                    // 4. PREPARE & GROUP DATA (CHRONOLOGICAL NOTES)
+                    // ==========================================
+                    let finalData = [];
+                    let groupedMap = new Map();
+                    let uniqueDates = new Set();
+                    let overallTimeSum = 0;
+
+                    const validStaffRow = data.find(i => (i.staff_name || i.Staff_Name || i.staffName));
+                    const updatedByPerson = validStaffRow ? (validStaffRow.staff_name || validStaffRow.Staff_Name || validStaffRow.staffName).trim() : "-";
+                    const usesEightHourSchedule = ["krai", "gua musang", "pasir mas"].includes((section || "").trim().toLowerCase());
+
+                    data.forEach(item => {
+                        const dailyTimeTaken = parseFloat(item.daily_timetaken) || 0;
+                        let key = `${item.work_cat_id}_${item.work_name}`;
+
+                        if (!groupedMap.has(key)) {
+                            groupedMap.set(key, {
+                                work_cat_id: item.work_cat_id,
+                                work_cat_name: item.work_cat_name,
+                                work_name: item.work_name,
+                                notesList: [], // Store objects: { date: Date, text: string }
+                                TotalTime: 0
+                            });
+                        }
+
+                        let existingRow = groupedMap.get(key);
+
+                        // Process date columns and calculate the daily man-hours.
+                        Object.keys(item).forEach(dateKey => {
+                            const ignoredKeys = [
+                                "work_cat_id", "work_cat_name", "work_name", "TotalTime",
+                                "daily_additional", "Daily_Additional", "daily_timetaken", "Daily_Timetaken",
+                                "daily_time_taken", "Daily_Time_Taken", "staff_name", "Staff_Name",
+                                "staffName", "rpt_code", "rptCode", "Rpt_Code", "verified_by",
+                                "Verified_By", "verifiedBy", "verifier_name", "Verifier_Name",
+                                "verifierName", "verified_at", "Verified_At", "validated_name",
+                                "Validated_Name", "validated_at", "Validated_At", "validated_by"
+                            ];
+
+                            if (!ignoredKeys.some(k => dateKey.toLowerCase() === k.toLowerCase()) && /^\d{2}\/\d{2}\/\d{4}$/.test(dateKey)) {
+                                const val = parseFloat(item[dateKey]) || 0;
+                                const parts = dateKey.split('/');
+                                const dateObj = new Date(parts[2], parts[1] - 1, parts[0]);
+                                const dayOfWeek = dateObj.getDay();
+                                const useTimeTaken = usesEightHourSchedule
+                                    ? dayOfWeek === 5 || dayOfWeek === 6
+                                    : dayOfWeek === 0 || dayOfWeek === 6;
+                                const multiplier = usesEightHourSchedule ? 8 : (dayOfWeek === 5 ? 5 : 8.75);
+                                const calculatedValue = val > 0
+                                    ? (useTimeTaken ? dailyTimeTaken : val * multiplier)
+                                    : 0;
+
+                                const rawNote = item.daily_additional || item.Daily_Additional;
+                                if (calculatedValue > 0 && rawNote && typeof rawNote === 'string' && rawNote.trim() !== '') {
+                                    const exists = existingRow.notesList.some(n => n.text === rawNote.trim() && n.date.getTime() === dateObj.getTime());
+                                    if (!exists) {
+                                        existingRow.notesList.push({
+                                            date: dateObj,
+                                            text: rawNote.trim()
+                                        });
+                                    }
+                                }
+
+                                if (calculatedValue > 0) {
+                                    const existingDateVal = parseFloat(existingRow[dateKey]) || 0;
+                                    existingRow[dateKey] = existingDateVal + calculatedValue;
+
+                                    existingRow.TotalTime += calculatedValue;
+                                    overallTimeSum += calculatedValue;
+                                }
+                                uniqueDates.add(dateKey);
+                            }
+                        });
+                    });
+
+                    // Format grouped data for DataTables
+                    groupedMap.forEach(row => {
+                        // Sort notes chronologically (Ascending by Date)
+                        row.notesList.sort((a, b) => a.date - b.date);
+
+                        // Extract ordered text strings and join them with ', '
+                        let orderedNotes = row.notesList.map(n => n.text);
+                        row.daily_additional = orderedNotes.length > 0 ? orderedNotes.join(', ') : '';
+
+                        // Remove temporary array before passing to DataTables
+                        delete row.notesList;
+
+                        // Format calculated values to 2 decimal places
+                        uniqueDates.forEach(dateKey => {
+                            let dateVal = row[dateKey];
+                            row[dateKey] = (dateVal && dateVal > 0) ? dateVal.toFixed(2) : '';
+                        });
+
+                        row.TotalTime = row.TotalTime.toFixed(2);
+                        finalData.push(row);
+                    });
+
+                    // Sorting unique dates headers
+                    let sortedDates = Array.from(uniqueDates).sort((a, b) => {
+                        const pA = a.split('/'), pB = b.split('/');
+                        return new Date(pA[2], pA[1] - 1, pA[0]) - new Date(pB[2], pB[1] - 1, pB[0]);
+                    });
+
+                    // ==========================================
+                    // 5. THE "NO DATA" CHECK
+                    // ==========================================
+                    if (overallTimeSum === 0) {
+                        initializeEmptyTables(sortedDates);
+                        resetSummaryLabels(updatedByPerson);
+                        return;
+                    }
+
+                    // ==========================================
+                    // 6. AGGREGATIONS & CALCULATIONS
+                    // ==========================================
+                    let totalManHoursForGangs = finalData.reduce((sum, row) => sum + parseFloat(row.TotalTime || 0), 0);
+                    let offTrackWorksTotal = finalData.reduce((sum, row) => Number(row.work_cat_id) === 5 ? sum + parseFloat(row.TotalTime || 0) : sum, 0);
+                    let othersCategories = [11, 12, 14, 15, 16, 17];
+                    let totalOthers = finalData.reduce((sum, row) => othersCategories.includes(Number(row.work_cat_id)) ? sum + parseFloat(row.TotalTime || 0) : sum, 0);
+                    let totalOnTrackWorks = totalManHoursForGangs - offTrackWorksTotal - totalOthers;
+
+                    let perOnTrack = (totalManHoursForGangs > 0) ? ((totalOnTrackWorks / totalManHoursForGangs) * 100).toFixed(2) : "0.00";
+                    let perOffTrack = (totalManHoursForGangs > 0) ? ((offTrackWorksTotal / totalManHoursForGangs) * 100).toFixed(2) : "0.00";
+                    let perOthers = (totalManHoursForGangs > 0) ? ((totalOthers / totalManHoursForGangs) * 100).toFixed(2) : "0.00";
+
+                    let totalRow = { work_cat_id: '', work_cat_name: 'TOTAL', work_name: '', TotalTime: totalManHoursForGangs.toFixed(2) };
+                    sortedDates.forEach(date => {
+                        let dateSum = finalData.reduce((sum, row) => sum + (parseFloat(row[date]) || 0), 0);
+                        totalRow[date] = dateSum === 0 ? '' : dateSum.toFixed(2);
+                    });
+                    finalData.push(totalRow);
+
+                    // ==========================================
+                    // 7. UI SUMMARY LABELS UPDATES
+                    // ==========================================
+                    const updateText = (id, val) => { if (document.getElementById(id)) document.getElementById(id).innerText = val; };
+
+                    let dynamicTotalPercentage = (parseFloat(perOnTrack) + parseFloat(perOffTrack) + parseFloat(perOthers)).toFixed(2);
+                    if (isNaN(dynamicTotalPercentage)) {
+                        dynamicTotalPercentage = "0.00";
+                    }
+
+                    // Update Admin Summary
+                    updateText("totalHours", totalManHoursForGangs.toFixed(2));
+                    updateText("totalOnTrackWorks", totalOnTrackWorks.toFixed(2));
+                    updateText("perOnTrack", perOnTrack);
+                    updateText("totalOffTrackWorks", offTrackWorksTotal.toFixed(2));
+                    updateText("perOffTrack", perOffTrack);
+                    updateText("totalSpecificCategories", totalOthers.toFixed(2));
+                    updateText("perOthers", perOthers);
+                    updateText("veryLastTotal", dynamicTotalPercentage);
+
+                    // Update Engineer Summary
+                    updateText("totalHoursEng", totalManHoursForGangs.toFixed(2));
+                    updateText("totalOnTrackWorksEng", totalOnTrackWorks.toFixed(2));
+                    updateText("perOnTrackEng", perOnTrack);
+                    updateText("totalOffTrackWorksEng", offTrackWorksTotal.toFixed(2));
+                    updateText("perOffTrackEng", perOffTrack);
+                    updateText("totalSpecificCategoriesEng", totalOthers.toFixed(2));
+                    updateText("perOthersEng", perOthers);
+                    updateText("veryLastTotalEng", dynamicTotalPercentage);
+
+                    // Update CI Summary
+                    updateText("totalHoursCI", totalManHoursForGangs.toFixed(2));
+                    updateText("totalOnTrackWorksCI", totalOnTrackWorks.toFixed(2));
+                    updateText("perOnTrackCI", perOnTrack);
+                    updateText("totalOffTrackWorksCI", offTrackWorksTotal.toFixed(2));
+                    updateText("perOffTrackCI", perOffTrack);
+                    updateText("totalSpecificCategoriesCI", totalOthers.toFixed(2));
+                    updateText("perOthersCI", perOthers);
+                    updateText("veryLastTotalCI", dynamicTotalPercentage);
+                    updateText("htmlPreparedByPWICI", updatedByPerson);
+
+                    // Update Normal Summary
+                    updateText("totalHoursNormal", totalManHoursForGangs.toFixed(2));
+                    updateText("totalOnTrackWorksNormal", totalOnTrackWorks.toFixed(2));
+                    updateText("perOnTrackNormal", perOnTrack);
+                    updateText("totalOffTrackWorksNormal", offTrackWorksTotal.toFixed(2));
+                    updateText("perOffTrackNormal", perOffTrack);
+                    updateText("totalSpecificCategoriesNormal", totalOthers.toFixed(2));
+                    updateText("perOthersNormal", perOthers);
+                    updateText("veryLastTotalNormal", dynamicTotalPercentage);
+                    updateText("htmlPreparedByPWINormal", updatedByPerson);
+
+                    // ==========================================
+                    // 8. DATATABLE INITIALIZATION (CORRECT COLUMN ORDER)
+                    // ==========================================
+                    let columns = [
+                        { data: "work_cat_id", title: "NO", className: "text-center align-middle" },
+                        { data: "work_cat_name", title: "CATEGORY", className: "text-center align-middle" },
+                        { data: "work_name", title: "WORK DESCRIPTION", className: "align-middle" }
+                    ];
+
+                    // 1. Add the 7 date columns
+                    sortedDates.forEach(date => {
+                        columns.push({
+                            data: date,
+                            title: date,
+                            className: "text-center align-middle",
+                            render: d => (d == 0 || d === "0.00" || d === "" || d == null) ? "" : d
+                        });
+                    });
+
+                    // 3. GRAND TOTAL Column (Last Column)
+                    columns.push({
+                        data: "TotalTime",
+                        title: "GRAND TOTAL",
+                        className: "text-center align-middle",
+                        render: d => (d == 0 || d === "0.00" || d === "" || d == null) ? "" : d
+                    });
+
+                    // 2. DAILY ADDITIONAL Column (Before Grand Total)
+                    columns.push({
+                        data: "daily_additional",
+                        title: "REMARKS",
+                        className: "text-center align-middle",
+                        defaultContent: "",
+                        render: function (data) {
+                            if (!data || data == 0) return "";
+                            return data;
+                        }
+                    });
+
+                    function appendBottomSummaryRows(customData) {
+                        customData.body.push(new Array(customData.header.length).fill(""));
+
+                        let summaryHeader = new Array(customData.header.length).fill("");
+                        summaryHeader[0] = "SUMMARY CALCULATIONS";
+                        customData.body.push(summaryHeader);
+
+                        let labelRow = new Array(customData.header.length).fill("");
+                        labelRow[0] = "Description";
+                        labelRow[1] = "Value";
+                        labelRow[2] = "Percentage";
+                        customData.body.push(labelRow);
+
+                        var makeSummaryRow = function (desc, val, per) {
+                            let r = new Array(customData.header.length).fill("");
+                            r[0] = desc;
+                            r[1] = val;
+                            r[2] = per;
+                            return r;
+                        };
+
+                        customData.body.push(makeSummaryRow("Total Man-Hours for the Gangs", totalManHoursForGangs.toFixed(2) + " Mhrs", "-"));
+                        customData.body.push(makeSummaryRow("On Track Works", totalOnTrackWorks.toFixed(2) + " Mhrs", perOnTrack + " % Mhrs"));
+                        customData.body.push(makeSummaryRow("Off Track Works", offTrackWorksTotal.toFixed(2) + " Mhrs", perOffTrack + " % Mhrs"));
+                        customData.body.push(makeSummaryRow("Others", totalOthers.toFixed(2) + " Mhrs", perOthers + " % Mhrs"));
+                        customData.body.push(makeSummaryRow("Total", "-", dynamicTotalPercentage + " %"));
+                        customData.body.push(makeSummaryRow("Validated By PWI On", validatorName, validatedAtDate || "-"));
+                        customData.body.push(makeSummaryRow("Verified By JW/KMUJ On", verifierName, verifiedAtDate || "-"));
+                    }
+
+                    $('#tableRep, #tableRepNormal, #tableRepEng, #tableRepCI').DataTable({
+                        ordering: false,
+                        paging: false,
+                        dom: 'Bfrtip',
+                        responsive: true,
+                        data: finalData,
+                        columns: columns,
+                        buttons: [
+                            {
+                                extend: 'excel',
+                                filename: function () {
+                                    let fileKmuj = typeof kmuj !== 'undefined' ? kmuj : '';
+                                    let fileSection = typeof section !== 'undefined' ? section : '';
+                                    let fileSdate = typeof sdate !== 'undefined' ? sdate : '';
+                                    let fileEdate = typeof edate !== 'undefined' ? edate : '';
+                                    return 'WeeklyProgress(R2) ' + fileKmuj + '-' + fileSection + '_' + fileSdate + '_to_' + fileEdate;
+                                },
+                                title: null,
+                                messageTop: null,
+                                createEmptyCells: true,
+                                exportOptions: {
+                                    columns: ':visible'
+                                },
+                                customizeData: function (customData) {
+                                    window.excelMergeRanges = [];
+                                    let rowOffset = 6; // Data starts at row 6 in Excel
+
+                                    // --- 1. MERGE 'NO' COLUMN (Col A) & 'CATEGORY' COLUMN (Col B) ---
+                                    let startRowNo = 0;
+                                    let lastNoValue = "";
+                                    let startRowCat = 0;
+                                    let lastCatValue = "";
+
+                                    for (let i = 0; i < customData.body.length; i++) {
+                                        let currentNo = customData.body[i][0];
+                                        let currentCat = customData.body[i][1];
+
+                                        // Merge NO Column
+                                        if (currentNo !== lastNoValue) {
+                                            if (i > startRowNo) {
+                                                let fromRow = startRowNo + rowOffset;
+                                                let toRow = (i - 1) + rowOffset;
+                                                if (fromRow < toRow) {
+                                                    window.excelMergeRanges.push(`A${fromRow}:A${toRow}`);
+                                                }
+                                            }
+                                            startRowNo = i;
+                                            lastNoValue = currentNo;
+                                        } else {
+                                            customData.body[i][0] = ""; // Clear duplicate text
+                                        }
+
+                                        // Merge CATEGORY Column
+                                        if (currentCat !== lastCatValue) {
+                                            if (i > startRowCat) {
+                                                let fromRow = startRowCat + rowOffset;
+                                                let toRow = (i - 1) + rowOffset;
+                                                if (fromRow < toRow) {
+                                                    window.excelMergeRanges.push(`B${fromRow}:B${toRow}`);
+                                                }
+                                            }
+                                            startRowCat = i;
+                                            lastCatValue = currentCat;
+                                        } else {
+                                            customData.body[i][1] = ""; // Clear duplicate text
+                                        }
+                                    }
+
+                                    // Finalize merging for remaining rows
+                                    if (customData.body.length > startRowNo) {
+                                        let fromRow = startRowNo + rowOffset;
+                                        let toRow = (customData.body.length - 1) + rowOffset;
+                                        if (fromRow < toRow) window.excelMergeRanges.push(`A${fromRow}:A${toRow}`);
+                                    }
+                                    if (customData.body.length > startRowCat) {
+                                        let fromRow = startRowCat + rowOffset;
+                                        let toRow = (customData.body.length - 1) + rowOffset;
+                                        if (fromRow < toRow) window.excelMergeRanges.push(`B${fromRow}:B${toRow}`);
+                                    }
+
+                                    // --- 2. APPEND & SHIFT SUMMARY ROWS ---
+                                    appendBottomSummaryRows(customData);
+
+                                    let inSummary = false;
+                                    for (let i = 0; i < customData.body.length; i++) {
+                                        let row = customData.body[i];
+                                        let firstCell = (row[0] || "").toString();
+
+                                        if (firstCell.includes("SUMMARY CALCULATIONS")) {
+                                            inSummary = true;
+                                        }
+
+                                        if (inSummary) {
+                                            let val = row[1] || row[2] || "";
+                                            let pct = (row[1] !== val && row[1]) || (row[2] !== val && row[2]) || row[3] || "";
+
+                                            while (row.length < 4) {
+                                                row.push("");
+                                            }
+
+                                            row[1] = "";   // Clear Col B for merged A:B description
+                                            row[2] = val;  // Col C (Value)
+                                            row[3] = pct;  // Col D (Percentage)
+                                        }
+                                    }
+                                },
+                                customize: function (xlsx) {
+                                    let sheet = xlsx.xl.worksheets['sheet1.xml'];
+                                    let styles = xlsx.xl['styles.xml'];
+
+                                    // --- 1. HELPER FUNCTION TO EXTRACT DD ONLY FOR TABLE HEADERS ---
+                                    let getDD = function (dateStr) {
+                                        if (!dateStr) return '';
+                                        let str = dateStr.toString().trim();
+
+                                        let m1 = str.match(/^(\d{2})[\/\-]\d{2}[\/\-]\d{4}$/);
+                                        if (m1) return m1[1];
+
+                                        let m2 = str.match(/^\d{4}[\/\-]\d{2}[\/\-](\d{2})$/);
+                                        if (m2) return m2[1];
+
+                                        return str;
+                                    };
+
+                                    // --- 2. CREATE CUSTOM STYLES ---
+                                    let cellXfs = styles.getElementsByTagName('cellXfs')[0];
+                                    let xfs = cellXfs.getElementsByTagName('xf');
+
+                                    // Style 1: TABLE HEADER STYLE (Centered + Vertically Centered + Bordered)
+                                    let xfHeader = styles.createElement('xf');
+                                    xfHeader.setAttribute('numFmtId', '0');
+                                    xfHeader.setAttribute('fontId', '0');
+                                    xfHeader.setAttribute('fillId', '0');
+                                    xfHeader.setAttribute('borderId', '1');
+                                    xfHeader.setAttribute('xfId', '0');
+                                    xfHeader.setAttribute('applyAlignment', '1');
+                                    xfHeader.setAttribute('applyBorder', '1');
+
+                                    let alignHeader = styles.createElement('alignment');
+                                    alignHeader.setAttribute('horizontal', 'center');
+                                    alignHeader.setAttribute('vertical', 'center');
+                                    alignHeader.setAttribute('wrapText', '1');
+                                    xfHeader.appendChild(alignHeader);
+                                    cellXfs.appendChild(xfHeader);
+                                    let headerStyleIndex = xfs.length - 1;
+
+                                    // Style 2: Center-Horizontal + Center-Vertical + NO DECIMAL PLACES (numFmtId="0") -> FOR 'NO' COLUMN
+                                    let xfCenterPlain = styles.createElement('xf');
+                                    xfCenterPlain.setAttribute('numFmtId', '0'); // Plain integer / text format
+                                    xfCenterPlain.setAttribute('fontId', '0');
+                                    xfCenterPlain.setAttribute('fillId', '0');
+                                    xfCenterPlain.setAttribute('borderId', '1');
+                                    xfCenterPlain.setAttribute('xfId', '0');
+                                    xfCenterPlain.setAttribute('applyAlignment', '1');
+                                    xfCenterPlain.setAttribute('applyBorder', '1');
+
+                                    let alignCenterPlain = styles.createElement('alignment');
+                                    alignCenterPlain.setAttribute('horizontal', 'center');
+                                    alignCenterPlain.setAttribute('vertical', 'center');
+                                    xfCenterPlain.appendChild(alignCenterPlain);
+                                    cellXfs.appendChild(xfCenterPlain);
+                                    let centerPlainStyleIndex = xfs.length - 1;
+
+                                    // Style 3: Center-Horizontal + Center-Vertical + 2 DECIMAL PLACES (numFmtId="2") -> FOR NUMERIC DATA
+                                    let xfCenter2DP = styles.createElement('xf');
+                                    xfCenter2DP.setAttribute('numFmtId', '2'); // 2 decimal places (0.00)
+                                    xfCenter2DP.setAttribute('fontId', '0');
+                                    xfCenter2DP.setAttribute('fillId', '0');
+                                    xfCenter2DP.setAttribute('borderId', '1');
+                                    xfCenter2DP.setAttribute('xfId', '0');
+                                    xfCenter2DP.setAttribute('applyAlignment', '1');
+                                    xfCenter2DP.setAttribute('applyNumberFormat', '1');
+                                    xfCenter2DP.setAttribute('applyBorder', '1');
+
+                                    let alignCenter2DP = styles.createElement('alignment');
+                                    alignCenter2DP.setAttribute('horizontal', 'center');
+                                    alignCenter2DP.setAttribute('vertical', 'center');
+                                    xfCenter2DP.appendChild(alignCenter2DP);
+                                    cellXfs.appendChild(xfCenter2DP);
+                                    let center2DPStyleIndex = xfs.length - 1;
+
+                                    // Style 4: Left-Horizontal + Center-Vertical (For Work Description - Col C, Category - Col B)
+                                    let xfLeft = styles.createElement('xf');
+                                    xfLeft.setAttribute('numFmtId', '0');
+                                    xfLeft.setAttribute('fontId', '0');
+                                    xfLeft.setAttribute('fillId', '0');
+                                    xfLeft.setAttribute('borderId', '1');
+                                    xfLeft.setAttribute('xfId', '0');
+                                    xfLeft.setAttribute('applyAlignment', '1');
+                                    xfLeft.setAttribute('applyBorder', '1');
+
+                                    let alignLeft = styles.createElement('alignment');
+                                    alignLeft.setAttribute('horizontal', 'left');
+                                    alignLeft.setAttribute('vertical', 'center');
+                                    xfLeft.appendChild(alignLeft);
+                                    cellXfs.appendChild(xfLeft);
+                                    let leftMiddleStyleIndex = xfs.length - 1;
+
+                                    // Style 5: Left-Horizontal + Center-Vertical + WRAP TEXT (For Remarks - Col L)
+                                    let xfLeftWrap = styles.createElement('xf');
+                                    xfLeftWrap.setAttribute('numFmtId', '0');
+                                    xfLeftWrap.setAttribute('fontId', '0');
+                                    xfLeftWrap.setAttribute('fillId', '0');
+                                    xfLeftWrap.setAttribute('borderId', '1');
+                                    xfLeftWrap.setAttribute('xfId', '0');
+                                    xfLeftWrap.setAttribute('applyAlignment', '1');
+                                    xfLeftWrap.setAttribute('applyBorder', '1');
+
+                                    let alignLeftWrap = styles.createElement('alignment');
+                                    alignLeftWrap.setAttribute('horizontal', 'left');
+                                    alignLeftWrap.setAttribute('vertical', 'center');
+                                    alignLeftWrap.setAttribute('wrapText', '1');
+                                    xfLeftWrap.appendChild(alignLeftWrap);
+                                    cellXfs.appendChild(xfLeftWrap);
+                                    let leftMiddleWrapStyleIndex = xfs.length - 1;
+
+                                    // Update cellXfs count attribute so Excel registers all custom styles
+                                    cellXfs.setAttribute('count', xfs.length);
+
+                                    // --- 3. TOP HEADER ROWS ---
+                                    let row1 = `<row r="1"><c t="inline"><is><t>KTM BERHAD - WEEKLY PROGRESS - ${sdate} - ${edate}</t></is></c></row>`;
+                                    let row2 = `<row r="2"><c t="inline"><is><t>DISTRICT: KMUJ</t></is></c><c t="inline" r="B2"><is><t>${kmuj}</t></is></c></row>`;
+                                    let row3 = `<row r="3"><c t="inline"><is><t>Section: MUJ</t></is></c><c t="inline" r="B3"><is><t>${section}</t></is></c></row>`;
+                                    let row4 = `<row r="4"></row>`;
+
+                                    let sheetData = sheet.getElementsByTagName('sheetData')[0];
+                                    let rows = sheetData.getElementsByTagName('row');
+
+                                    let isSummarySection = false;
+
+                                    if (!window.excelMergeRanges) window.excelMergeRanges = [];
+
+                                    window.excelMergeRanges.push('A1:E1');
+                                    window.excelMergeRanges.push('B2:E2');
+                                    window.excelMergeRanges.push('B3:E3');
+
+                                    // --- 4. PROCESS ROWS ---
+                                    for (let i = 0; i < rows.length; i++) {
+                                        let oldRowIndex = parseInt(rows[i].getAttribute('r'));
+                                        let newRowIndex = oldRowIndex + 4;
+                                        rows[i].setAttribute('r', newRowIndex);
+
+                                        let cells = rows[i].getElementsByTagName('c');
+                                        let rowText = (rows[i].textContent || "").trim();
+
+                                        if (rowText.includes("SUMMARY CALCULATIONS")) {
+                                            isSummarySection = true;
+                                        }
+
+                                        if (isSummarySection && rowText.length > 0) {
+                                            window.excelMergeRanges.push(`A${newRowIndex}:B${newRowIndex}`);
+                                        }
+
+                                        let isEmptyRow = rowText === "";
+
+                                        for (let j = 0; j < cells.length; j++) {
+                                            let cellRef = cells[j].getAttribute('r');
+                                            let nextCellRef = cellRef.replace(/[0-9]+$/, newRowIndex);
+                                            cells[j].setAttribute('r', nextCellRef);
+
+                                            // Extract column letter (e.g. "A", "B", "C", "L")
+                                            let colLetter = cellRef.replace(/[0-9]/g, '');
+
+                                            // ==========================================
+                                            // ROW 5: TABLE HEADERS (NO, CATEGORY, DATES...)
+                                            // ==========================================
+                                            if (newRowIndex === 5) {
+                                                let textNode = cells[j].getElementsByTagName('t')[0];
+                                                if (textNode) {
+                                                    textNode.textContent = getDD(textNode.textContent);
+                                                }
+                                                cells[j].setAttribute('s', headerStyleIndex);
+                                            }
+                                            // ==========================================
+                                            // DATA ROWS (ROW 6 AND BELOW)
+                                            // ==========================================
+                                            else if (!isSummarySection && !isEmptyRow && newRowIndex > 5) {
+                                                if (colLetter === 'A' || j === 0) {
+                                                    // Column A ('NO') -> Centered, Plain Format (No 2 DP)
+                                                    cells[j].setAttribute('s', centerPlainStyleIndex);
+                                                } else if (colLetter === 'B' || j === 1 || colLetter === 'C' || j === 2) {
+                                                    // Category & Work Description -> Left Aligned Text
+                                                    cells[j].setAttribute('s', leftMiddleStyleIndex);
+                                                } else if (colLetter === 'L' || j === 11) {
+                                                    // REMARKS Column (Col L) -> Left Aligned + Text Wrapped
+                                                    cells[j].setAttribute('s', leftMiddleWrapStyleIndex);
+                                                } else {
+                                                    // All other Data/Numeric Columns -> Center Aligned + 2 Decimal Places (0.00)
+                                                    cells[j].setAttribute('s', center2DPStyleIndex);
+
+                                                    let cellVal = cells[j].getElementsByTagName('v')[0];
+                                                    if (cellVal && !isNaN(parseFloat(cellVal.textContent))) {
+                                                        cells[j].removeAttribute('t'); // Remove string type to treat as number
+                                                    }
+                                                }
+                                            } else {
+                                                cells[j].removeAttribute('s');
+                                            }
+                                        }
+                                    }
+
+                                    sheetData.innerHTML = row1 + row2 + row3 + row4 + sheetData.innerHTML;
+
+                                    // --- 5. INJECT ALL MERGE RANGES ---
+                                    if (window.excelMergeRanges && window.excelMergeRanges.length > 0) {
+                                        let mergeCellsTag = sheet.getElementsByTagName('mergeCells')[0];
+
+                                        if (!mergeCellsTag) {
+                                            mergeCellsTag = sheet.createElement('mergeCells');
+                                            sheet.getElementsByTagName('worksheet')[0].appendChild(mergeCellsTag);
+                                        }
+
+                                        window.excelMergeRanges.forEach(range => {
+                                            let mergeCell = sheet.createElement('mergeCell');
+                                            mergeCell.setAttribute('ref', range);
+                                            mergeCellsTag.appendChild(mergeCell);
+                                        });
+
+                                        let currentCount = parseInt(mergeCellsTag.getAttribute('count') || 0);
+                                        mergeCellsTag.setAttribute('count', currentCount + window.excelMergeRanges.length);
+                                    }
+                                }
+                            }
+                        ],
+
+                        // ===================================================
+                        // DYNAMICALLY MERGE BOTH "NO" AND "CATEGORY" CELLS
+                        // ===================================================
+                        drawCallback: function (settings) {
+                            var api = this.api();
+                            var rows = api.rows({ page: 'current' }).nodes();
+                            var lastCategory = null;
+                            var rowspan = 1;
+                            var targetCatCell = null;
+                            var targetNoCell = null;
+
+                            api.column(1, { page: 'current' }).data().each(function (categoryName, i) {
+                                var currentRow = $(rows[i]);
+                                var currentNoCell = currentRow.find('td').eq(0);  // Column Index 0 = NO
+                                var currentCatCell = currentRow.find('td').eq(1); // Column Index 1 = CATEGORY
+
+                                // Ignore the bottom TOTAL row or empty categories
+                                if (!categoryName || categoryName === 'TOTAL') {
+                                    lastCategory = null;
+                                    return;
+                                }
+
+                                if (lastCategory === categoryName) {
+                                    // Consecutive matching category found: increment rowspan & hide repeated cells
+                                    rowspan++;
+                                    targetNoCell.attr('rowspan', rowspan);
+                                    targetCatCell.attr('rowspan', rowspan);
+
+                                    currentNoCell.hide();
+                                    currentCatCell.hide();
+                                } else {
+                                    // New category encounter: reset counters and store target cells
+                                    lastCategory = categoryName;
+                                    rowspan = 1;
+                                    targetNoCell = currentNoCell;
+                                    targetCatCell = currentCatCell;
+                                }
+                            });
+                        },
+
+                        rowCallback: function (row, data, index) {
+                            const catCell = $('td', row).eq(1);
+                            const noCell = $('td', row).eq(0);
+                            if (data.work_cat_name === 'TOTAL') {
+                                $(row).css('font-weight', 'bold').addClass('table-info');
+                                catCell.attr('colspan', 2).css('text-align', 'center').show();
+                                noCell.hide();
+                            }
+                        }
+                    });
+                },
+                error: function (xhr) { console.error("Error fetching data:", xhr); }
+            });
+
+            // Helper: Resets Summary labels back to 0 when empty
+            function resetSummaryLabels(updatedByPerson) {
+                const updateText = (id, val) => { if (document.getElementById(id)) document.getElementById(id).innerText = val; };
+                const suffixes = ["", "Eng", "CI", "Normal"];
+                suffixes.forEach(sfx => {
+                    updateText("totalHours" + sfx, "0.00");
+                    updateText("totalOnTrackWorks" + sfx, "0.00");
+                    updateText("perOnTrack" + sfx, "0.00");
+                    updateText("totalOffTrackWorks" + sfx, "0.00");
+                    updateText("perOffTrack" + sfx, "0.00");
+                    updateText("totalSpecificCategories" + sfx, "0.00");
+                    updateText("perOthers" + sfx, "0.00");
+                    updateText("veryLastTotal" + sfx, "0.00");
+                });
+                updateText("htmlPreparedByPWICI", updatedByPerson);
+                updateText("htmlPreparedByPWINormal", updatedByPerson);
+            }
+
+            // Helper: Renders clean tables showing "No data available in table"
+            function initializeEmptyTables(datesArray) {
+                let activeDates = datesArray || [];
+                let columns = [{ title: "NO" }, { title: "CATEGORY" }, { title: "WORK DESCRIPTION" }];
+                activeDates.forEach(date => columns.push({ title: date }));
+                columns.push({ title: "GRAND TOTAL" });
+
+                $('#tableRep, #tableRepNormal, #tableRepEng, #tableRepCI').DataTable({
+                    ordering: false, paging: false, dom: 'Bfrtip', responsive: true,
+                    data: [],
+                    columns: columns,
+                    buttons: ['csv', 'excel']
+                });
+            }
+        }
+
+    </script>
+    }
+
+
+
+
+
+
+
+
