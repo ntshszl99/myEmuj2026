@@ -1009,35 +1009,51 @@ namespace emujv2Api.Model
                 return JsonConvert.SerializeObject(new { message = "Invalid date format" });
             }
 
+            SqlStr.Append(";WITH CurrentAttendance AS ( ");
+            SqlStr.Append("    SELECT DISTINCT s.rpt_code, LTRIM(RTRIM(m.n.value('.[1]', 'varchar(8000)'))) AS staff_no ");
+            SqlStr.Append("    FROM daily_form_attendancelist AS s ");
+            SqlStr.Append("    CROSS APPLY (SELECT CAST('<XMLRoot><RowData>' + REPLACE(s.staff_attd_no, ',', '</RowData><RowData>') + '</RowData></XMLRoot>' AS XML) AS x) AS parsed ");
+            SqlStr.Append("    CROSS APPLY parsed.x.nodes('/XMLRoot/RowData') AS m(n) ");
+            SqlStr.Append("    WHERE s.staff_attd_no IS NOT NULL AND LTRIM(RTRIM(s.staff_attd_no)) <> '' ");
+            SqlStr.Append("), AttendanceTotals AS ( ");
+            SqlStr.Append("    SELECT wp.work_date, wp.rpt_code, df.daily_worktype, ");
+            SqlStr.Append("           COUNT(DISTINCT CASE WHEN LOWER(LTRIM(RTRIM(wp.work_plan_type_code))) IN ('dp', 'up') THEN LTRIM(RTRIM(wp.staff_no)) END) AS attendance_count ");
+            SqlStr.Append("    FROM work_plan AS wp ");
+            SqlStr.Append("    INNER JOIN daily_form AS df ON df.rpt_code = wp.rpt_code AND df.daily_date = wp.work_date ");
+            SqlStr.Append("    INNER JOIN CurrentAttendance AS ca ON ca.rpt_code = wp.rpt_code AND ca.staff_no = LTRIM(RTRIM(wp.staff_no)) ");
+            SqlStr.Append("    WHERE wp.work_date BETWEEN @MulaTarikh AND @AkhirTarikh ");
+            SqlStr.Append("    GROUP BY wp.work_date, wp.rpt_code, df.daily_worktype ");
+            SqlStr.Append(") ");
+
             List<string> caseStatements = new List<string>();
             int dayCount = 0;
             for (DateTime date = MulaTarikh; date <= AKhirTarikh; date = date.AddDays(1))
             {
                 string dateParam = "@loopDate" + dayCount;
-                // Logic: Count 1 if work_plan_type_code is 'dp' or 'up' for that specific date
+                // Count live DP/UP staff for this exact date and report/work type.
                 caseStatements.Add($@"
                     SUM(CASE 
                         WHEN (e.kmuj_name = @Kmuj AND d.section_name = @Section) AND 
-                             c.daily_date = {dateParam} AND 
-                             wp.work_plan_type_code IN ('dp', 'up') THEN 1 
+                             c.daily_date = {dateParam} THEN 
+                             ISNULL(att.attendance_count, 0)
                         ELSE 0 
-                    END) AS [{date.ToString("dd/MM/yyyy")}]");
+                    END) AS [{date.ToString("dd/MM/yyyy")}] ");
 
                         ParamTmp.Add(dateParam, date.ToString("yyyy-MM-dd"));
                         dayCount++;
                     }
 
                     string sumColumn = @"
-                SUM(CASE 
-                    WHEN (e.kmuj_name = @Kmuj AND d.section_name = @Section) AND 
-                         c.daily_date BETWEEN @MulaTarikh AND @AkhirTarikh AND
-                         wp.work_plan_type_code IN ('dp', 'up') THEN 1 
-                    ELSE 0 
-                END) AS TotalTime";
+                        SUM(CASE 
+                            WHEN (e.kmuj_name = @Kmuj AND d.section_name = @Section) AND 
+                                 c.daily_date BETWEEN @MulaTarikh AND @AkhirTarikh THEN
+                                 ISNULL(att.attendance_count, 0)
+                            ELSE 0 
+                        END) AS TotalTime";
 
 
             SqlStr.Append("SELECT ");
-            SqlStr.Append("    a.work_cat_id, a.work_cat_name, b.work_name, c.daily_additional, c.daily_timetaken, f.staff_name, wp.rpt_code, m.staff_name AS validated_name, c.validated_at, v.staff_name AS verifier_name, c.verified_at, ");
+            SqlStr.Append("    a.work_cat_id, a.work_cat_name, b.work_name, c.daily_additional, c.daily_timetaken, f.staff_name, c.rpt_code, m.staff_name AS validated_name, c.validated_at, v.staff_name AS verifier_name, c.verified_at, ");
             SqlStr.Append(string.Join(", ", caseStatements));
             SqlStr.Append(", ");
             SqlStr.Append(sumColumn);
@@ -1047,14 +1063,14 @@ namespace emujv2Api.Model
             SqlStr.Append("    AND c.daily_date BETWEEN @MulaTarikh AND @AkhirTarikh ");
             SqlStr.Append("    AND EXISTS (SELECT 1 FROM section AS sectionFilter WHERE sectionFilter.section_val = c.daily_sec AND sectionFilter.section_name = @Section) ");
             SqlStr.Append("    AND EXISTS (SELECT 1 FROM kmuj AS kmujFilter WHERE kmujFilter.kmuj_value = c.daily_kmuj AND kmujFilter.kmuj_name = @Kmuj) ");
-            SqlStr.Append("LEFT JOIN work_plan AS wp ON c.rpt_code = wp.rpt_code ");
+            SqlStr.Append("LEFT JOIN AttendanceTotals AS att ON c.rpt_code = att.rpt_code AND c.daily_date = att.work_date AND c.daily_worktype = att.daily_worktype ");
             SqlStr.Append("LEFT JOIN section AS d ON d.section_val = c.daily_sec ");
             SqlStr.Append("LEFT JOIN kmuj AS e ON e.kmuj_value = c.daily_kmuj ");
             SqlStr.Append("LEFT JOIN staff_login AS f ON f.staff_id = c.upd_user ");
             SqlStr.Append("LEFT JOIN staff_login AS v ON v.staff_id = c.verified_by ");
             SqlStr.Append("LEFT JOIN staff_login AS m ON m.staff_id = c.validated_by ");
 
-            SqlStr.Append("GROUP BY a.work_cat_id, a.work_cat_name, b.work_name, f.staff_name, c.daily_additional, c.daily_timetaken, wp.rpt_code, m.staff_name, v.staff_name, c.validated_at, c.verified_at ");
+            SqlStr.Append("GROUP BY a.work_cat_id, a.work_cat_name, b.work_name, f.staff_name, c.daily_additional, c.daily_timetaken, c.rpt_code, m.staff_name, v.staff_name, c.validated_at, c.verified_at ");
             SqlStr.Append("ORDER BY CAST(a.work_cat_id AS INT) ASC;");
 
             ParamTmp.Add("@Kmuj", Kmuj);

@@ -1,0 +1,1962 @@
+﻿
+@{
+    ViewBag.Title = "R1ActualWeeklyProgramme";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+
+    .dt-buttons {
+        display: none;
+    }
+
+
+    /* 1. Crucial: Tell the picker to calculate positions from this wrapper */
+    .datepicker-container {
+        position: relative;
+        display: block;
+        width: 100%;
+    }
+
+    /* 2. Style the picker so it retains its natural size instead of stretching */
+    .daterangepicker {
+        display: none;
+        position: absolute; /* Keeps it localized inside the container */
+        max-width: 330px; /* Prevents the calendar from stretching wide */
+        z-index: 1060 !important;
+        top: 100% !important; /* Forces it directly below the text field */
+    }
+
+        /* 3. Ensure it aligns correctly when initialized */
+        .daterangepicker.opensright {
+            left: 0 !important; /* Aligns the left edge of the calendar with your input box */
+            right: auto !important;
+        }
+
+        .daterangepicker.opensleft {
+            right: 0 !important; /* Aligns the right edge if you choose to flip it */
+            left: auto !important;
+        }
+
+    /* 1. The container for the rotated text */
+    .vertical-text {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        white-space: normal;
+        display: inline-block;
+        /* Font size & Style */
+        font-size: 13px;
+        text-transform: initial;
+        line-height: 1.3;
+        /* Layout Control */
+        /* Changed width to 100% so it matches the column width automatically */
+        width: 100%;
+        max-width: 35px; /* Adjust this to match your header column width */
+        /* Ensures vertical length matches the row height */
+        height: 580px;
+        /* Wrapping logic */
+        word-break: break-word;
+        overflow: hidden;
+        box-sizing: border-box;
+    }
+
+    /* 2. The table cells in the footer */
+    .additional-info-row td {
+        vertical-align: middle !important;
+        text-align: center;
+        height: 600px !important;
+        padding: 5px 2px !important; /* Reduced side padding */
+        background-color: #fef9e7;
+        /* Essential for fitting content */
+        white-space: normal !important;
+        overflow: hidden;
+    }
+
+    /* Fix background bleed issues across cloned elements */
+    .DTFC_LeftHeadWrapper th,
+    .DTFC_LeftBodyWrapper td,
+    table.dataTable th.dtfc-fixed-left,
+    table.dataTable td.dtfc-fixed-left {
+        background-color: #ffffff !important;
+        z-index: 5;
+    }
+
+    /* Maintain footer background consistency */
+    #footerData tr.footer-row td.dtfc-fixed-left {
+        background-color: #f9f9f9 !important;
+    }
+
+
+
+</style>
+
+<div class="app-content main-content">
+    <div class="side-app">
+        <div class="container-fluid main-container">
+            <!--Page header-->
+            <div class="page-header">
+                <div class="page-leftheader">
+                    <h4 class="page-title">R1 Weekly Programme (Actual)</h4>
+                </div>
+            </div>
+            <div class="" id="contentAdmin">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="mb-3 m-0">
+                            <div class="row">
+                                <div class="col-3">
+                                    <label class="mt-3 form-label">KMUJ</label>
+                                    <select id="kmuj" class="form-control form-select select2">
+                                        <option value="-0">Select KMUJ</option>
+                                    </select>
+                                </div>
+                                <div class="col-3">
+                                    <label class="mt-3 form-label">Section</label>
+                                    <select id="section" class="form-control form-select select2">
+                                        <option value="-0">Select Section</option>
+                                    </select>
+                                </div>
+                                <div class="col-3">
+                                    <label class="mt-3 form-label">Gang</label>
+                                    <select id="gang" class="form-control form-select select2">
+                                        <option value="-0">Select Gang</option>
+                                    </select>
+                                </div>
+                                <div class="col-2">
+                                    <label class="mt-3 form-label">Date (From - To)</label>
+                                    <div class="datepicker-container" style="position: relative;">
+                                        <div class="input-group">
+                                            <div class="input-group-append">
+                                                <span class="input-group-text"><i class="mt-1 mb-1 fa fa-solid fa-calendar font-20"></i></span>
+                                            </div>
+                                            <input type="text" class="form-control" id="txtDate" name="txtDate" required="required" autocomplete="off" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-1">
+                                    <label class="mt-3 form-label text-white">.</label>
+                                    <button id="btnSearch" class="btn btn-primary">Search</button>
+                                </div>
+                                <div class="card-body">
+                                    <div class="col-lg-12">
+                                        <div class="table-responsive table-lg">
+                                            <table id="tableRep" class="table table-striped table-bordered text-nowrap hover">
+                                                <thead></thead>
+                                                <tbody></tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div style="margin: 15px 0; padding: 10px; border: 1px solid #e0e0e0; border-radius: 4px; background-color: #f9f9f9;">
+                                        <div class="row mt-3 mx-5">
+                                            <div class="col-6">
+                                                <div class="row">
+                                                    <h6>C.E - Compassionate Leave</h6>
+                                                    <h6>C.T - Yearly Leave</h6>
+                                                    <h6>T.H - Not Present</h6>
+                                                    <h6>S - Sick</h6>
+                                                    <h6>C.A - Public Holiday</h6>
+                                                    <h6>C.G - Replacement Leave</h6>
+                                                </div>
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="row">
+                                                    <div class="col-md-12 ms-auto text-end">
+                                                        <h6 class="mb-2">PANDUAN WAKTU KERJA</h6>
+                                                        <div class="d-flex justify-content-end">
+                                                            <div class="me-3">
+                                                                <h6>Isnin - Khamis</h6>
+                                                                <h6>Waktu Rehat</h6>
+                                                                <h6>Jumaat</h6>
+                                                                <h6>Perondaan Landasan, Off Day, Rehat Minggu, Cuti Umum dan Gantian</h6>
+                                                                <h6></h6>
+                                                            </div>
+                                                            <div>
+                                                                <h6>(0700 - 1645)</h6>
+                                                                <h6>(1200 - 1300)</h6>
+                                                                <h6>(0700 - 1300)</h6>
+                                                                <h6>(0700 - 1500)</h6>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="" id="contentEngineer">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row g-3 align-items-end mb-4">
+                            <div class="col-md-3">
+                                <label for="kmujEng" class="form-label">KMUJ</label>
+                                <select id="kmujEng" class="form-control form-select select2">
+                                    <option value="-0">Select KMUJ</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="sectionEng" class="form-label">Section</label>
+                                <select id="sectionEng" class="form-control form-select select2">
+                                    <option value="-0">Select Section</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="mt-3 form-label">Gang</label>
+                                <select id="gangEng" class="form-control form-select select2">
+                                    <option value="-0">Select Gang</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="txtDateEng" class="form-label">Date (From - To)</label>
+                                <div class="datepicker-container" style="position: relative;">
+                                    <div class="input-group">
+                                        <div class="input-group-append">
+                                            <span class="input-group-text"><i class="mt-1 mb-1 fa fa-solid fa-calendar font-20"></i></span>
+                                        </div>
+                                        <input type="text" class="form-control" id="txtDateEng" name="txtDateEng" required="required" autocomplete="off" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-1">
+                                <div class="d-grid">
+                                    <button id="btnSearchEng" class="btn btn-primary px-3">Search</button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="col-lg-12">
+                                    <div class="table-responsive table-lg mb-4">
+                                        <table id="tableRepEng" class="table table-striped table-bordered text-nowrap hover w-100">
+                                            <thead></thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="card-body">
+                                        <div style="margin: 15px 0; padding: 10px; border: 1px solid #e0e0e0; border-radius: 4px; background-color: #f9f9f9;">
+                                            <div class="row mt-3 mx-5">
+                                                <div class="col-6">
+                                                    <div class="row">
+                                                        <h6>C.E - Compassionate Leave</h6>
+                                                        <h6>C.T - Yearly Leave</h6>
+                                                        <h6>T.H - Not Present</h6>
+                                                        <h6>S - Sick</h6>
+                                                        <h6>C.A - Public Holiday</h6>
+                                                        <h6>C.G - Replacement Leave</h6>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="row">
+                                                        <div class="col-md-12 ms-auto text-end">
+                                                            <h6 class="mb-2">PANDUAN WAKTU KERJA</h6>
+                                                            <div class="d-flex justify-content-end">
+                                                                <div class="me-3">
+                                                                    <h6>Isnin - Khamis</h6>
+                                                                    <h6>Waktu Rehat</h6>
+                                                                    <h6>Jumaat</h6>
+                                                                    <h6>Perondaan Landasan, Off Day, Rehat Minggu, Cuti Umum dan Gantian</h6>
+                                                                    <h6></h6>
+                                                                </div>
+                                                                <div>
+                                                                    <h6>(0700 - 1645)</h6>
+                                                                    <h6>(1200 - 1300)</h6>
+                                                                    <h6>(0700 - 1300)</h6>
+                                                                    <h6>(0700 - 1500)</h6>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="" id="contentCI">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row g-3 align-items-end mb-4">
+                            <div class="col-md-4">
+                                <label for="sectionCI" class="form-label">Section</label>
+                                <select id="sectionCI" class="form-control form-select select2">
+                                    <option value="-0">Select Section</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="mt-3 form-label">Gang</label>
+                                <select id="gangCI" class="form-control form-select select2">
+                                    <option value="-0">Select Gang</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="txtDateCI" class="form-label">Date (From - To)</label>
+                                <div class="datepicker-container" style="position: relative;">
+                                    <div class="input-group">
+                                        <div class="input-group-append">
+                                            <span class="input-group-text"><i class="mt-1 mb-1 fa fa-solid fa-calendar font-20"></i></span>
+                                        </div>
+                                        <input type="text" class="form-control" id="txtDateCI" name="txtDateCI" required="required" autocomplete="off" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="d-grid">
+                                    <button id="btnSearchCI" class="btn btn-primary">Search</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="col-lg-12">
+                                <div class="table-responsive table-lg mb-4">
+                                    <table id="tableRepCI" class="table table-striped table-bordered text-nowrap hover w-100">
+                                        <thead></thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                                <div class="card-body">
+                                    <div style="margin: 15px 0; padding: 10px; border: 1px solid #e0e0e0; border-radius: 4px; background-color: #f9f9f9;">
+                                        <div class="row mt-3 mx-5">
+                                            <div class="col-6">
+                                                <div class="row">
+                                                    <h6>C.E - Compassionate Leave</h6>
+                                                    <h6>C.T - Yearly Leave</h6>
+                                                    <h6>T.H - Not Present</h6>
+                                                    <h6>S - Sick</h6>
+                                                    <h6>C.A - Public Holiday</h6>
+                                                    <h6>C.G - Replacement Leave</h6>
+                                                </div>
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="row">
+                                                    <div class="col-md-12 ms-auto text-end">
+                                                        <h6 class="mb-2">PANDUAN WAKTU KERJA</h6>
+                                                        <div class="d-flex justify-content-end">
+                                                            <div class="me-3">
+                                                                <h6>Isnin - Khamis</h6>
+                                                                <h6>Waktu Rehat</h6>
+                                                                <h6>Jumaat</h6>
+                                                                <h6>Perondaan Landasan, Off Day, Rehat Minggu, Cuti Umum dan Gantian</h6>
+                                                                <h6></h6>
+                                                            </div>
+                                                            <div>
+                                                                <h6>(0700 - 1645)</h6>
+                                                                <h6>(1200 - 1300)</h6>
+                                                                <h6>(0700 - 1300)</h6>
+                                                                <h6>(0700 - 1500)</h6>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="" id="contentNormal">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="mb-3 m-0">
+                            <div class="row mb-3 justify-content-end align-items-end">
+                                <div class="col-3">
+                                    <label class="mt-3 form-label">Gang</label>
+                                    <select id="gangNormal" class="form-control form-select select2">
+                                        <option value="-0">Select Gang</option>
+                                    </select>
+                                </div>
+                                <div class="col-3">
+                                    <label class="mt-3 form-label">Date (From - To)</label>
+                                    <div class="datepicker-container" style="position: relative;">
+                                        <div class="input-group">
+                                            <div class="input-group-append">
+                                                <span class="input-group-text"><i class="mt-1 mb-1 fa fa-solid fa-calendar font-20"></i></span>
+                                            </div>
+                                            <input type="text" class="form-control" id="txtDateNormal" name="txtDateNormal" required="required" autocomplete="off" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="d-grid">
+                                        <button id="btnSearchNormal" class="btn btn-primary px-3">Search</button>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="col-lg-12">
+                                        <div class="table-responsive table-lg">
+                                            <table id="tableRepNormal" class="table table-striped table-bordered text-nowrap hover">
+                                                <thead></thead>
+                                                <tbody></tbody>
+                                            </table>
+                                        </div>
+                                        <div class="text-center mt-5">
+                                            <button type="button" id="btnBulkSaveNormal" class='btn btn-success'>Submit Weekly Programme</button>
+                                        </div>
+                                        <div class="card-body">
+                                            <div style="margin: 15px 0; padding: 10px; border: 1px solid #e0e0e0; border-radius: 4px; background-color: #f9f9f9;">
+                                                <div class="row mt-3 mx-5">
+                                                    <div class="col-6">
+                                                        <div class="row">
+                                                            <h6>C.E - Compassionate Leave</h6>
+                                                            <h6>C.T - Yearly Leave</h6>
+                                                            <h6>T.H - Not Present</h6>
+                                                            <h6>S - Sick</h6>
+                                                            <h6>C.A - Public Holiday</h6>
+                                                            <h6>C.G - Replacement Leave</h6>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <div class="row">
+                                                            <div class="col-md-12 ms-auto text-end">
+                                                                <h6 class="mb-2">PANDUAN WAKTU KERJA</h6>
+                                                                <div class="d-flex justify-content-end">
+                                                                    <div class="me-3">
+                                                                        <h6>Isnin - Khamis</h6>
+                                                                        <h6>Waktu Rehat</h6>
+                                                                        <h6>Jumaat</h6>
+                                                                        <h6>Perondaan Landasan, Off Day, Rehat Minggu, Cuti Umum dan Gantian</h6>
+                                                                        <h6></h6>
+                                                                    </div>
+                                                                    <div>
+                                                                        <h6>(0700 - 1645)</h6>
+                                                                        <h6>(1200 - 1300)</h6>
+                                                                        <h6>(0700 - 1300)</h6>
+                                                                        <h6>(0700 - 1500)</h6>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="container-fluid" id="contentOthers">
+            <div class="card border-0 shadow-sm ">
+                <div class="card-body p-4 text-center mt-5 mb-5">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-danger-subtle text-danger rounded-circle p-3 mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="bi bi-exclamation-triangle" viewBox="0 0 16 16">
+                            <path d="M7.938 2.016A.13.13 0 0 1 8.002 2a.13.13 0 0 1 .063.016.15.15 0 0 1 .054.057l6.857 11.667c.036.06.035.124.002.183a.2.2 0 0 1-.054.06c-.01.006-.017.01-.023.013a.17.17 0 0 1-.054.015H1.515a.17.17 0 0 1-.054-.015 1 1 0 0 1-.023-.013.2.2 0 0 1-.054-.06.18.18 0 0 1 .002-.183L8.244 2.073a.15.15 0 0 1 .054-.057zm1.044-.45a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767z" />
+                            <path d="M7.002 12a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 5.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z" />
+                        </svg>
+                    </div>
+
+                    <h4 class="fw-bold text-dark mb-2">Access Denied</h4>
+                    <p class="text-secondary mb-0">Sorry, you do not have permission to view this section.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+@section scripts{
+    <link rel="stylesheet" href="https://cdn.datatables.net/fixedcolumns/4.3.0/css/fixedcolumns.dataTables.min.css">
+    <script src="https://cdn.datatables.net/fixedcolumns/4.3.0/js/dataTables.fixedColumns.min.js"></script>
+    <script src="~/assets/scripts/dashboard.js"></script>
+    <script src="~/assets/plugins/daterangepicker/daterangepicker.js"></script>
+    <script src="~/assets/plugins/select2/select2.min.js"></script>
+    <script type="text/javascript">
+
+        let isFormSubmitted = false;
+
+        $(document).ready(function () {
+
+            let hasSearched = false;
+
+
+            $(document).on('click', 'a', function (e) {
+                const $anchor = $(this).closest('a');
+                const href = $anchor.attr('href');
+
+                if (hasSearched && !isFormSubmitted && href && href !== '#' && !href.startsWith('javascript:') && !$anchor.attr('data-toggle')) {
+
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+
+                    Swal.fire({
+                        title: 'Warning!',
+                        text: 'You have not submitted your Weekly Programme yet. Please click "Submit Weekly Programme" before leaving this page.',
+                        icon: 'warning',
+                        confirmButtonColor: '#3085d6',
+                        confirmButtonText: 'OK'
+                    });
+
+                }
+            });
+
+
+            checkSess();
+            listSection();
+            listKMUJ();
+            listKMUJonReg();
+            listSectionOnKMUJ();
+            listGang();
+            listReports();
+
+            var lvl = localStorage.getItem("lvlI");
+
+            $("#contentAdmin, #contentEngineer, #contentCI, #contentNormal, #contentOthers").hide();
+
+            // ==========================================
+            // ROLE: ADMIN (LEVEL 1 OR 5)
+            // ==========================================
+            if (lvl === "1" || lvl === "5") {
+                $("#contentAdmin").show();
+
+                $("#kmuj, #section, #gang").on('change', function () {
+                    localStorage.removeItem("selHar");
+                    localStorage.removeItem("selHarE");
+                    $('#txtDate').val('');
+                });
+
+                $('#kmuj').on('change', function (e, selectedSectionValue) {
+                    var selectedKmuj = $(this).find('option:selected').text();
+                    var selectedKmujVal = $(this).val();
+
+                    console.log("Selected KMUJ Text:", selectedKmuj);
+
+                    if (selectedKmujVal && selectedKmujVal !== "-0" && !selectedKmuj.includes("Select KMUJ")) {
+                        $('#section').prop('disabled', false).trigger('change.select2');
+                        listSection(selectedKmuj, selectedSectionValue);
+                    } else {
+                        $('#section')
+                            .html('<option value="-0">Select Section</option>')
+                            .prop('disabled', true)
+                            .trigger('change')
+                            .trigger('change.select2');
+                    }
+                });
+
+                $('#btnSearch').on('click', function () {
+                    var kmj = $("#kmuj option:selected").text();
+                    var scn = $("#section option:selected").text();
+                    var gng = $("#gang option:selected").text();
+
+                    localStorage.setItem("selKmj", kmj);
+                    localStorage.setItem("selScn", scn);
+                    localStorage.setItem("selGng", gng);
+
+                    var sdate = localStorage.getItem("selHar") || "";
+                    var edate = localStorage.getItem("selHarE") || "";
+
+                    listReports(kmj, scn, gng, sdate, edate);
+
+                    if (sdate !== "") {
+                        salertSave('Searching for: ' + sdate + ' to ' + edate);
+                    } else {
+                        salertSave('Searching all dates for ' + kmj );
+                    }
+                });
+
+            }
+
+            // ==========================================
+            // ROLE: ENGINEER (LEVEL 2 OR 6)
+            // ==========================================
+            else if (lvl === "2" || lvl === "6") {
+                $("#contentEngineer").show();
+
+                console.log("Full LocalStorage:", localStorage);
+                var rgn = localStorage.getItem("usrR");
+                console.log("Value of usrR:", rgn);
+
+                listKMUJonReg(rgn, '#kmujEng');
+
+                if (rgn === null) {
+                    console.warn("DEBUG: 'usrRE' is missing! Check where you set this value.");
+                }
+
+                $('#kmujEng, #gangEng').on('change', function (e, selectedSectionValue) {
+                    var selectedKmujText = $(this).find('option:selected').text();
+                    var selectedKmujVal = $(this).val();
+
+                    console.log("Selected KMUJ Text:", selectedKmujText);
+                    console.log("Selected KMUJ Value:", selectedKmujVal);
+
+                    $('#txtDateEng').val('');
+                    localStorage.removeItem("selHar");
+                    localStorage.removeItem("selHarE");
+
+                    var drp = $('#txtDateEng').data('daterangepicker');
+                    if (drp) {
+                        drp.setStartDate(moment());
+                        drp.setEndDate(moment());
+                    }
+
+                    if (selectedKmujVal && selectedKmujVal !== "-0" && !selectedKmujText.includes("Select KMUJ")) {
+                        $('#sectionEng').prop('disabled', false).trigger('change.select2');
+                        listSection(selectedKmujText, selectedSectionValue);
+                    } else {
+                        $('#sectionEng')
+                            .html('<option value="-0">Select Section</option>')
+                            .prop('disabled', true)
+                            .trigger('change')
+                            .trigger('change.select2');
+                    }
+                });
+
+                $('#btnSearchEng').on('click', function () {
+                    var kmj = $("#kmujEng option:selected").text();
+                    var scn = $("#sectionEng option:selected").text();
+                    var gng = $("#gangEng option:selected").text();
+
+                    localStorage.setItem("selKmj", kmj);
+                    localStorage.setItem("selScn", scn);
+                    localStorage.setItem("selGng", gng);
+
+                    var sdate = localStorage.getItem("selHar") || "";
+                    var edate = localStorage.getItem("selHarE") || "";
+
+                    listReports(kmj, scn, gng, sdate, edate);
+
+                    if (sdate !== "") {
+                        salertSave('Searching for: ' + sdate + ' to ' + edate);
+                    } else {
+                        salertSave('Searching all dates for ' + rgn);
+                    }
+                });
+            }
+
+            // ==========================================
+            // ROLE: CI (LEVEL 3)
+            // ==========================================
+            else if (lvl === "3") {
+                $("#contentCI").show();
+
+                console.log("Full LocalStorage:", localStorage);
+                var kmj = localStorage.getItem("kmuj");
+                console.log("Value of kmuj:", kmj);
+
+                listSectionOnKMUJ(kmj, '#sectionCI');
+
+                if (kmj === null) {
+                    console.warn("DEBUG: 'kmuj' is missing! Check where you set this value.");
+                }
+
+                $("#sectionCI, #gangCI").on('change', function () {
+                    localStorage.removeItem("selHar");
+                    localStorage.removeItem("selHarE");
+                    $('#txtDateCI').val('');
+                });
+
+                $('#btnSearchCI').on('click', function () {
+                    var kmj = localStorage.getItem("kmuj");
+                    var scn = $("#sectionCI option:selected").text();
+                    var gng = $("#gangCI option:selected").text();
+
+                    localStorage.setItem("selRgn", kmj);
+                    localStorage.setItem("selKmj", scn);
+                    localStorage.setItem("selGng", gng);
+
+                    var sdate = localStorage.getItem("selHar") || "";
+                    var edate = localStorage.getItem("selHarE") || "";
+
+                    listReports(kmj, scn, gng, sdate, edate);
+                });
+            }
+
+            // ==========================================
+            // LEVEL 4 ROLE ARCHITECTURE
+            // ==========================================
+            else if (lvl === "4") {
+                const footerMapping = [
+                    { label: 'TOTAL ATTENDANCE', attKey: 'valid' },
+                    { label: 'TOTAL YEARLY LEAVE', attKey: 'al' },
+                    { label: 'TOTAL SICK LEAVE', attKey: 'mc' },
+                    { label: 'TOTAL ABSENT', attKey: 'ab' },
+                    { label: 'TOTAL COMPASSIONATE LEAVE', attKey: 'cs' },
+                    { label: 'TOTAL PUBLIC HOLIDAY', attKey: 'ph' },
+                    { label: 'TOTAL REPLACEMENT LEAVE', attKey: 'rl' }
+                ];
+
+                if (typeof attStats === 'undefined') {
+                    window.attStats = { valid: [], al: [], mc: [], ab: [], cs: [], ph: [], rl: [] };
+                }
+                if (typeof workStats === 'undefined') {
+                    window.workStats = {};
+                }
+
+                $("#contentNormal").show();
+
+                // ==========================================
+                // CORE HELPER: RECALCULATOR
+                // ==========================================
+                function updateColumnTotals($table, colIndex, dayIndex, workName = null) {
+                    if (workName) {
+                        let wpTotal = 0;
+                        $table.find('tbody tr').not('.summary-row').each(function () {
+                            const wpBtn = $(this).find('td').eq(colIndex).find('.workplan-toggle');
+                            if (wpBtn.length > 0) {
+                                const wpCode = wpBtn.data('code');
+                                if (wpCode === 'dp' || wpCode === 'up') {
+                                    wpTotal++;
+                                }
+                            }
+                        });
+
+                        const $wpFooterCell = $table.find(`.total-cell[data-workname="${workName}"][data-day="${dayIndex}"][data-rowtype="attendance"]`);
+                        $wpFooterCell.text(wpTotal > 0 ? wpTotal : "");
+                        return;
+                    }
+
+                    let counts = { valid: 0, al: 0, mc: 0, ab: 0, cs: 0, ph: 0, rl: 0 };
+                    $table.find('tbody tr').not('.summary-row').each(function () {
+                        const attBtn = $(this).find('td').eq(colIndex).find('.attendance-toggle');
+                        if (attBtn.length > 0) {
+                            let type = attBtn.data('leavetype') || 'valid';
+                            if (type === '' || type === 'NULL' || type === 'null') type = 'valid';
+
+                            if (counts.hasOwnProperty(type)) {
+                                counts[type]++;
+                            }
+                        }
+                    });
+
+                    footerMapping.forEach(f => {
+                        if (window.attStats[f.attKey]) {
+                            window.attStats[f.attKey][dayIndex] = counts[f.attKey];
+                        }
+                    });
+
+                    footerMapping.forEach(f => {
+                        let liveVal = counts[f.attKey];
+                        let displayVal = (f.label === 'TOTAL ATTENDANCE') ? (liveVal > 0 ? liveVal : "") : (liveVal === 0 ? '' : liveVal);
+                        $table.find(`tr.summary-row .summary-att-cell[data-day="${dayIndex}"][data-key="${f.attKey}"]`).text(displayVal);
+                    });
+                }
+
+                $("#gangNormal").on('change', function () {
+                    localStorage.removeItem("selHar");
+                    localStorage.removeItem("selHarE");
+                    $('#txtDateNormal').val('');
+                });
+
+                // --- SEARCH BUTTON EVENT ---
+                $('#btnSearchNormal').off('click').on('click', function () {
+                    hasSearched = true;
+
+                    var scn = localStorage.getItem("scn");
+                    localStorage.setItem("selScn", scn);
+
+                    var kmj = localStorage.getItem("kmuj");
+                    localStorage.setItem("selKmj", kmj);
+
+                    var gng = $("#gangNormal option:selected").text();
+                    localStorage.setItem("selGng", gng);
+
+                    var sdate = localStorage.getItem("selHar") || "";
+                    var edate = localStorage.getItem("selHarE") || "";
+
+                    listReports(kmj, scn, gng, sdate, edate);
+                    if (sdate !== "") {
+                        salertSave('Searching for: ' + sdate + ' to ' + edate);
+                    } else {
+                        salertSave('Searching all dates for ' + rgn);
+                    }
+                });
+
+                // --- ATTENDANCE TOGGLE EVENT ---
+                $("#contentNormal").off('click', '.attendance-toggle').on('click', '.attendance-toggle', function (e) {
+                    e.preventDefault();
+                    const $btn = $(this);
+                    if ($btn.attr('disabled')) return false;
+
+                    const currentStartDate = localStorage.getItem("selHar") || "";
+                    if (!currentStartDate) return false;
+
+                    const $span = $btn.find('.attendance-text');
+                    const date = $btn.data('date');
+                    const empId = $btn.data('emplid');
+                    const dayIndex = moment(date).diff(currentStartDate, 'days');
+
+                    let oldType = $btn.data('leavetype') || 'valid';
+                    if (oldType === '' || oldType === 'NULL' || oldType === 'null') oldType = 'valid';
+
+                    let newType, newDisplay;
+                    if (oldType === 'valid') { newType = 'al'; newDisplay = 'CT'; }
+                    else if (oldType === 'al') { newType = 'mc'; newDisplay = 'S'; }
+                    else if (oldType === 'mc') { newType = 'ab'; newDisplay = 'TH'; }
+                    else if (oldType === 'ab') { newType = 'cs'; newDisplay = 'CE'; }
+                    else if (oldType === 'cs') { newType = 'ph'; newDisplay = 'CA'; }
+                    else if (oldType === 'ph') { newType = 'rl'; newDisplay = 'CG'; }
+                    else { newType = 'valid'; newDisplay = ''; }
+
+                    $btn.data('leavetype', newType);
+                    $span.text(newDisplay);
+
+                    const $table = $btn.closest('table');
+                    const colIndex = $btn.closest('td').index();
+                    updateColumnTotals($table, colIndex, dayIndex);
+
+                });
+
+                // --- WORKPLAN TOGGLE EVENT (4-STATE CYCLE: DP -> UP -> PL -> EMPTY) ---
+                $("#contentNormal").off('click', '.workplan-toggle').on('click', '.workplan-toggle', function (e) {
+                    e.preventDefault();
+                    const $btn = $(this);
+                    const $icon = $btn.find('i');
+                    const date = $btn.data('date');
+                    const workName = $btn.data('workname');
+
+                    let rawCode = $btn.data('code');
+                    let oldCode = (!rawCode || rawCode === "null") ? "pl" : String(rawCode).toLowerCase().trim();
+
+                    const currentStartDate = localStorage.getItem("selHar") || "";
+                    if (!currentStartDate) return false;
+                    const dayIndex = moment(date).diff(currentStartDate, 'days');
+
+                    let newCode, newIcon;
+
+                    // 4-State Cycle: PL (|) -> DP (+) -> UP (-) -> NONE (Blank) -> PL (|)
+                    if (oldCode === "pl") {
+                        newCode = "dp";
+                        newIcon = "fa-plus";
+                    } else if (oldCode === "dp") {
+                        newCode = "up";
+                        newIcon = "fa-minus";
+                    } else if (oldCode === "up") {
+                        newCode = "none"; // Explicit blank state saved to DB
+                        newIcon = "";
+                    } else {
+                        // From "none" back to default "pl"i mea
+                        newCode = "pl";
+                        newIcon = "fa-minus fa-rotate-90";
+                    }
+
+                    $btn.data('code', newCode);
+                    $btn.attr('data-code', newCode);
+
+                    // Update icon classes
+                    $icon.removeClass('fa-plus fa-minus fa-rotate-90');
+                    if (newIcon !== "") {
+                        $icon.addClass(newIcon);
+                    }
+
+                    const $table = $btn.closest('table');
+                    const colIndex = $btn.closest('td').index();
+                    updateColumnTotals($table, colIndex, dayIndex, workName);
+                });
+
+                $('#btnBulkSaveNormal').off('click').on('click', function () {
+                    // Set flag to true so browser allows navigation away safely now
+                    isFormSubmitted = true;
+                    bulkSaveTotals();
+                });
+            }
+
+            // ==========================================
+            // OTHER ROLES
+            // ==========================================
+            else {
+                $("#contentOthers").show();
+            }
+
+            // ==========================================
+            // DATE RANGE PICKER INITIALIZATION
+            // ==========================================
+            $('#txtDate, #txtDateNormal, #txtDateEng, #txtDateCI').daterangepicker({
+                autoUpdateInput: false,
+                singleDatePicker: true,
+                minYear: 2026,
+                locale: { format: 'DD/MM/YYYY' },
+                opens: 'right',
+                drops: 'auto',
+                parentEl: '.datepicker-container',
+            });
+
+            $('#txtDate, #txtDateNormal, #txtDateEng, #txtDateCI').on('apply.daterangepicker', function (ev, picker) {
+                var newEndDate = moment(picker.startDate).add(6, 'days');
+                $(this).data('daterangepicker').setEndDate(newEndDate);
+
+                var sdate = picker.startDate.format('YYYY/MM/DD');
+                var edate = newEndDate.format('YYYY/MM/DD');
+
+                $(this).val(picker.startDate.format('DD/MM/YYYY') + ' - ' + newEndDate.format('DD/MM/YYYY'));
+
+                localStorage.setItem("selHar", sdate);
+                localStorage.setItem("selHarE", edate);
+            });
+           
+        });
+
+
+        // ==========================================
+        // RICH BULK DATA EXTRACTION & POSTING
+        // ==========================================
+        function bulkSaveTotals() {
+            let userId = localStorage.getItem("usrI") || localStorage.getItem("kmuj") || "";
+            let individualWorkPlans = [];
+            let individualAttendance = [];
+            let summaryDatesMap = {};
+
+            $('#contentNormal .workplan-toggle').each(function () {
+                const $btn = $(this);
+                let date = $btn.data('date');
+                let staffNo = $btn.data('emplid');
+
+                let code = $btn.data('code');
+                if (code === undefined || code === null || code === "null") {
+                    code = "";
+                }
+
+                let rptCode = $btn.data('rptcode');
+
+                if (!date) return;
+
+                const summaryKey = `${date}_${rptCode || ''}`;
+                if (!summaryDatesMap[summaryKey]) {
+                    summaryDatesMap[summaryKey] = {
+                        Date: String(date),
+                        CreatedBy: String(userId),
+                        WorkDp: "0",
+                        WorkUp: "0",
+                        WorkPl: "0",
+                        RptCode: String(rptCode || ""),
+                        UpdBy: String(userId)
+                    };
+                }
+
+                if (staffNo) {
+                    individualWorkPlans.push({
+                        StaffNo: String(staffNo),
+                        Date: String(date),
+                        RptCode: String(rptCode || ''),
+                        PlanCode: String(code), 
+                        UpdBy: String(userId)
+                    });
+                }
+            });
+
+            // 2. Gather all individual Attendance updates
+            $('#contentNormal .attendance-toggle').each(function () {
+                const $btn = $(this);
+                let date = $btn.data('date');
+                let empId = $btn.data('emplid');
+                let leaveType = $btn.data('leavetype') || 'valid';
+
+                if (!date || !empId) return;
+
+                let finalCode = (!leaveType || leaveType.toLowerCase() === 'valid') ? 'VALID' : leaveType;
+
+                individualAttendance.push({
+                    StaffNo: String(empId),
+                    Date: String(date),
+                    CutiCode: finalCode,
+                    UpdBy: String(userId)
+                });
+            });
+
+            let totalPayloads = Object.values(summaryDatesMap);
+
+            if (individualWorkPlans.length === 0 && individualAttendance.length === 0) {
+                swal.fire({ title: 'Warning!', text: 'No rows found to save.', icon: 'warning' });
+                return;
+            }
+
+            swal.fire({
+                title: 'Saving...',
+                text: 'Updating work plans, attendance, and recalculating totals.',
+                allowOutsideClick: false,
+                didOpen: () => { swal.showLoading(); }
+            });
+
+            //Save individual Work Plans
+            $.ajax({
+                url: linkDepan + "UpdateWorkPlan",
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(individualWorkPlans),
+                headers: { "Token": localStorage.getItem('main') },
+                success: function (wpRes) {
+                    let resWp = typeof wpRes === 'string' ? JSON.parse(wpRes) : wpRes;
+
+                    if (resWp.status === "00" || resWp.Status === "00") {
+
+                        //Attendance List
+                        $.ajax({
+                            url: linkDepan + "UpdateStaffLeave", 
+                            type: 'POST',
+                            contentType: 'application/json',
+                            data: JSON.stringify(individualAttendance),
+                            headers: { "Token": localStorage.getItem('main') },
+                            success: function (attRes) {
+                                let resAtt = typeof attRes === 'string' ? JSON.parse(attRes) : attRes;
+
+                                if (resAtt.status === "00" || resAtt.Status === "00") {
+
+                                    $('.dt-buttons').show();
+
+                                    //Recalculate and update Work Plan Totals
+                                    $.ajax({
+                                        url: linkDepan + "UpdateWorkPlanTotal",
+                                        type: 'POST',
+                                        contentType: 'application/json',
+                                        data: JSON.stringify(totalPayloads),
+                                        headers: { "Token": localStorage.getItem('main') },
+                                        success: function (totalResponse) {
+                                            let totalRes = typeof totalResponse === 'string' ? JSON.parse(totalResponse) : totalResponse;
+
+                                            if (totalRes.status === "00" || totalRes.Status === "00") {
+                                                swal.fire({ title: 'Success!', text: 'All plans, attendance, and totals saved successfully.', icon: 'success' });
+                                            } else {
+                                                swal.fire({ title: 'Error!', text: 'Plans & Attendance saved, but total processing failed: ' + (totalRes.StatusDetail || totalRes), icon: 'error' });
+                                            }
+                                        },
+                                        error: function () {
+                                            swal.fire({ title: 'Network Error!', text: 'Failed updating totals summary.', icon: 'error' });
+                                        }
+                                    });
+
+                                } else {
+                                    swal.fire({ title: 'Error!', text: 'Failed saving attendance: ' + (resAtt.StatusDetail || resAtt), icon: 'error' });
+                                }
+                            },
+                            error: function () {
+                                swal.fire({ title: 'Network Error!', text: 'Failed sending bulk attendance updates.', icon: 'error' });
+                            }
+                        });
+
+                    } else {
+                        swal.fire({ title: 'Error!', text: 'Failed updating work plans: ' + (resWp.StatusDetail || resWp), icon: 'error' });
+                    }
+                },
+                error: function () {
+                    swal.fire({ title: 'Network Error!', text: 'Failed communicating work plan updates to the server.', icon: 'error' });
+                }
+            });
+        }
+
+        function listSection(kmuj, selectedSectionValue) {
+            $.ajax({
+                url: linkDepan + "Kmuj?Kmuj=" + encodeURIComponent(kmuj), 
+                dataType: "json",
+                beforeSend: function (request) {
+                    request.setRequestHeader("Token", localStorage.getItem('main'));
+                },
+                success: function (data) {
+                    $("#section, #sectionEng").removeClass("is-invalid");
+
+                    var auxArr = [];
+                    auxArr.push("<option value='-0'>Select Section</option>");
+
+                    if (data && data.length >= 1) {
+                        $.each(data, function (index, value) {
+                            auxArr.push("<option value='" + value.section_val + "'>" + value.section_name + "</option>");
+                        });
+
+                        $('#section, #sectionEng').html('').append(auxArr.join(''));
+
+                        if (selectedSectionValue) {
+                            $('#section, #sectionEng').val(selectedSectionValue);
+                        }
+                    } else {
+                        $('#section, #sectionEng')
+                            .html('<option value="-0">Select Section</option>')
+                            .addClass("is-invalid")
+                            .prop('disabled', true);
+                    }
+
+                    $('#section').trigger('change').trigger('change.select2');
+                },
+                error: function (xhr) {
+                    swarning();
+                }
+            });
+        }
+
+        function listKMUJ() {
+            $.ajax({
+                url: linkDepan + "KMUJList",
+                dataType: "json",
+                beforeSend: function (request) {
+                    request.setRequestHeader("Token", localStorage.getItem('main'));
+                },
+                success: function (data) {
+                    if (data.length >= 1) {
+                        auxArr = [];
+                        $.each(data, function (index, value) {
+                            auxArr[index] = "<option value='" + value.kmuj_id + "'>" + value.kmuj_name + "</option>";
+                        });
+                        $('#kmuj').append(auxArr.join(''));
+                    } else {
+                        $("#kmuj").addClass(" is-invalid");
+                    }
+                },
+                error: function (xhr) {
+                    swarning();
+                },
+                complete: function () { }
+            });
+        }
+
+        function listKMUJonReg(region, targetID) {
+            $.ajax({
+                url: linkDepan + "RegMalay?Region=" + region,
+                dataType: "json",
+                beforeSend: function (request) {
+                    request.setRequestHeader("Token", localStorage.getItem('main'));
+                },
+                success: function (data) {
+                    var $target = $(targetID); // Use the specific target provided
+                    var auxArr = ["<option value='-0'>Select KMUJ</option>"];
+
+                    if (data && data.length >= 1) {
+                        $.each(data, function (index, value) {
+                            auxArr.push("<option value='" + value.kmuj_value + "'>" + value.kmuj_name + "</option>");
+                        });
+                        $target.html(auxArr.join('')).prop('disabled', false);
+                    } else {
+                        $target.html('<option value="-0">Select KMUJ</option>').prop('disabled', true);
+                    }
+
+                    // REFRESH SELECT2
+                    if ($target.hasClass("select2-hidden-accessible")) {
+                        $target.trigger('change.select2');
+                    }
+                }
+            });
+        }
+
+        function listSectionOnKMUJ(kmuj, targetID) {
+            $.ajax({
+                url: linkDepan + "Kmuj?Kmuj=" + kmuj,
+                dataType: "json",
+                beforeSend: function (request) {
+                    request.setRequestHeader("Token", localStorage.getItem('main'));
+                },
+                success: function (data) {
+                    var $target = $(targetID);
+                    var auxArr = ["<option value='-0'>Select Section</option>"];
+
+                    if (data && data.length >= 1) {
+                        $.each(data, function (index, value) {
+                            auxArr.push("<option value='" + value.section_val + "'>" + value.section_name + "</option>");
+                        });
+                        $target.html(auxArr.join('')).prop('disabled', false);
+                    } else {
+                        $target.html('<option value="-0">Select Section</option>').prop('disabled', true);
+                    }
+
+                    // REFRESH SELECT2
+                    if ($target.hasClass("select2-hidden-accessible")) {
+                        $target.trigger('change.select2');
+                    }
+                }
+            });
+        }
+
+        function listGang() {
+            $.ajax({
+                url: linkDepan + "GangList",
+
+                dataType: "json",
+                beforeSend: function (request) {
+                    request.setRequestHeader("Token", localStorage.getItem('main'));
+                },
+                success: function (data) {
+                    if (data.length >= 1) {
+                        auxArr = [];
+                        $.each(data, function (index, value) {
+                            auxArr[index] = "<option value='" + value.id + "'>" + value.gang + "</option>";
+                        });
+                        $("#gangCI, #gangEng, #gangNormal, #gang").append(auxArr.join(''));
+                    } else {
+                        $("#gangCI, #gangEng, #gangNormal, #gang").addClass(" is-invalid");
+
+                    }
+                },
+                error: function (xhr) {
+                    swarning();
+                },
+                complete: function () {
+                }
+            });
+        }
+
+        function listReports(kmuj, section, gang, sdate, edate) {
+            $.ajax({
+                url: linkDepan + "GetR1?Kmuj=" + kmuj + "&Section=" + section + "&Gang=" + gang + "&SDate=" + sdate + "&Edate=" + edate,
+                type: 'GET',
+                dataType: 'json',
+                beforeSend: function (request) {
+                    request.setRequestHeader("Token", localStorage.getItem('main'));
+                },
+                success: function (data) {
+                    const targetTableIds = ['#tableRep', '#tableRepNormal', '#tableRepEng', '#tableRepCI'];
+
+                    targetTableIds.forEach(id => {
+                        if ($.fn.dataTable.isDataTable(id)) {
+                            $(id).DataTable().clear().destroy();
+                        }
+                        $(id).find('thead').empty();
+                        $(id).find('tbody').empty();
+                        $(id).find('tfoot').remove();
+                    });
+
+                    $('#tableMetadataViewTop').remove();
+
+                    const startDate = moment(sdate, ['YYYY/MM/DD', 'YYYY-MM-DD']);
+                    const endDate = moment(edate, ['YYYY/MM/DD', 'YYYY-MM-DD']);
+                    const weekNumber = startDate.isValid() ? startDate.week() : "undefined";
+                    const weekEndingStr = endDate.isValid() ? endDate.format('DD/MM/YYYY') : edate;
+
+                    let weekNo = weekNumber;
+                    let weekEndingDate = weekEndingStr;
+
+                    const reportDateRange = startDate.isValid() && endDate.isValid()
+                        ? `${startDate.format('DD/MM/YYYY')} TO ${endDate.format('DD/MM/YYYY')}`
+                        : `${sdate} TO ${edate}`;
+
+                    const uniquework_name = [...new Set(data.map(item => item.work_name || item.Work_Name))];
+                    const updatedByPerson = (data && data.length > 0 && (data[0].staff_name || data[0].Staff_Name)) ? (data[0].staff_name || data[0].Staff_Name) : "undefined";
+
+                    let headerRow1 = ['Staff No', 'Name', 'Designation'];
+                    headerRow1.push('ATTENDANCE', '', '', '', '', '', '');
+                    uniquework_name.forEach(desc => {
+                        headerRow1.push(desc, '', '', '', '', '', '');
+                    });
+                    headerRow1.push('Remarks');
+
+                    const baseDayInitials = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+                    let startDayOfWeek = startDate.isValid() ? (startDate.day() + 6) % 7 : 0;
+
+                    let theadHtml = '<tr>';
+                    theadHtml += '<th rowspan="2" class="align-middle">Staff No</th>';
+                    theadHtml += '<th rowspan="2" class="align-middle">Name</th>';
+                    theadHtml += '<th rowspan="2" class="align-middle">Designation</th>';
+                    theadHtml += `<th colspan="7">ATTENDANCE</th>`;
+
+                    uniquework_name.forEach(desc => {
+                        theadHtml += `<th colspan="7">${desc}</th>`;
+                    });
+
+                    theadHtml += '<th rowspan="2" class="align-middle">Remarks</th>';
+                    theadHtml += '</tr><tr>';
+
+                    for (let i = 0; i < (1 + uniquework_name.length); i++) {
+                        for (let j = 0; j < 7; j++) {
+                            if (i === 0) {
+                                let dayIndex = (startDayOfWeek + j) % 7;
+                                theadHtml += `<th>${baseDayInitials[dayIndex]}</th>`;
+                            } else {
+                                theadHtml += `<th>${moment(startDate).add(j, 'days').format('DD')}</th>`;
+                            }
+                        }
+                    }
+                    theadHtml += '</tr>';
+
+                    let headerRow2 = ['', '', ''];
+                    for (let i = 0; i < (1 + uniquework_name.length); i++) {
+                        for (let j = 0; j < 7; j++) {
+                            if (i === 0) {
+                                let dayIndex = (startDayOfWeek + j) % 7;
+                                headerRow2.push(baseDayInitials[dayIndex]);
+                            } else {
+                                headerRow2.push(moment(startDate).add(j, 'days').format('DD'));
+                            }
+                        }
+                    }
+                    headerRow2.push('Remarks');
+
+                    let attStats = { valid: Array(7).fill(0), al: Array(7).fill(0), mc: Array(7).fill(0), ab: Array(7).fill(0), cs: Array(7).fill(0), ph: Array(7).fill(0), rl: Array(7).fill(0) };
+                    let workStats = {};
+                    uniquework_name.forEach(name => { workStats[name] = { dp: Array(7).fill(0), up: Array(7).fill(0) }; });
+                    let dailyAdditionalMap = {};
+                    let staffRemarksMap = {};
+                    const trackedDailyAttendance = {};
+
+                    const groupedData = data.reduce((acc, item) => {
+                        const dateKey = moment(item.daily_date || item.Daily_Date).format('YYYY-MM-DD');
+                        const empId = item.Emplid || item.EMPLID || item.Staff_Id;
+                        const trackingKey = `${empId}_${dateKey}`;
+                        const dayIndex = moment(item.daily_date || item.Daily_Date).diff(startDate, 'days');
+
+                        let dailyAdd = item.daily_additional || item.Daily_Additional;
+                        let workName = item.work_name || item.Work_Name;
+
+                        if (dailyAdd) {
+                            dailyAdditionalMap[`${dateKey}_${workName}`] = dailyAdd;
+                        }
+
+                        let remarkVal = item.remarks || item.Remarks || item.Remark || item.remark || item.Note || item.note;
+                        if (remarkVal && String(remarkVal).trim() !== "") {
+                            if (!staffRemarksMap[empId]) {
+                                staffRemarksMap[empId] = new Set();
+                            }
+                            staffRemarksMap[empId].add(String(remarkVal).trim());
+                        }
+
+                        if (!acc[empId]) {
+                            acc[empId] = {
+                                Nama: item.Nama || item.NAMA,
+                                JobDesc: item.JobDesc || item.JOBDESC,
+                                work_data: {},
+                                work_rpt_codes: {},
+                                attendance_data: {}
+                            };
+                        }
+
+                        let rawLeave = item.leaveType_id || item.LeaveType_Id || item.leave_type_id;
+                        acc[empId].attendance_data[dateKey] = { leave: rawLeave };
+
+                        if (!acc[empId].work_data[workName]) {
+                            acc[empId].work_data[workName] = {};
+                            acc[empId].work_rpt_codes[workName] = {};
+                        }
+
+                        let rawCodeVal = item.work_plan_type_code !== undefined ? item.work_plan_type_code : item.Work_Plan_Type_Code;
+                        let rawCode = (rawCodeVal === null || rawCodeVal === undefined) ? "pl" : String(rawCodeVal).toLowerCase().trim();
+                        if (rawCode === "") rawCode = "pl";
+                        acc[empId].work_data[workName][dateKey] = rawCode;
+                        acc[empId].work_rpt_codes[workName][dateKey] = item.rpt_code || item.Rpt_Code || item.RptCode;
+
+                        if (dayIndex >= 0 && dayIndex < 7) {
+                            if (!trackedDailyAttendance[trackingKey]) {
+                                const l = rawLeave ? String(rawLeave).toLowerCase().trim() : "valid";
+
+                                if (l === "al" || l === "ct") {
+                                    attStats.al[dayIndex]++;
+                                } else if (l === "mc" || l === "s") {
+                                    attStats.mc[dayIndex]++;
+                                } else if (l === "ab" || l === "th") {
+                                    attStats.ab[dayIndex]++;
+                                } else if (l === "cs" || l === "ce") {
+                                    attStats.cs[dayIndex]++;
+                                } else if (l === "ph") {
+                                    attStats.ph[dayIndex]++;
+                                } else if (l === "rl") {
+                                    attStats.rl[dayIndex]++;
+                                } else {
+                                    attStats.valid[dayIndex]++;
+                                }
+
+                                trackedDailyAttendance[trackingKey] = true;
+                            }
+                        }
+                        return acc;
+                    }, {});
+
+                    Object.keys(groupedData).forEach(staffNo => {
+                        Object.keys(groupedData[staffNo].work_data).forEach(workName => {
+                            for (let i = 0; i < 7; i++) {
+                                const dateKey = moment(startDate).add(i, 'days').format('YYYY-MM-DD');
+                                const planCode = groupedData[staffNo].work_data[workName][dateKey];
+                                if ((planCode === 'dp' || planCode === 'up') && workStats[workName]) {
+                                    workStats[workName][planCode][i]++;
+                                }
+                            }
+                        });
+                    });
+
+                    let tbodyHtml = '';
+                    for (let staffNo in groupedData) {
+                        tbodyHtml += `<tr><td>${staffNo}</td><td>${groupedData[staffNo].Nama}</td><td>${groupedData[staffNo].JobDesc}</td>`;
+
+                        for (let i = 0; i < 7; i++) {
+                            let d = moment(startDate).add(i, 'days').format('YYYY-MM-DD');
+                            let dayInfo = groupedData[staffNo].attendance_data[d];
+                            let displayValue = "";
+                            let leaveTypeTracking = "valid";
+
+                            let isClickable = (dayInfo !== undefined && dayInfo !== null);
+
+                            if (isClickable && dayInfo.leave !== undefined && dayInfo.leave !== null && String(dayInfo.leave).trim() !== "") {
+                                const leave = String(dayInfo.leave).toLowerCase().trim();
+
+                                if (leave === "al" || leave === "ct") {
+                                    displayValue = "CT";
+                                    leaveTypeTracking = "al";
+                                } else if (leave === "mc" || leave === "s") {
+                                    displayValue = "S";
+                                    leaveTypeTracking = "mc";
+                                } else if (leave === "ab" || leave === "th") {
+                                    displayValue = "TH";
+                                    leaveTypeTracking = "ab";
+                                } else if (leave === "cs" || leave === "ce") {
+                                    displayValue = "CE";
+                                    leaveTypeTracking = "cs";
+                                } else if (leave === "ph") {
+                                    displayValue = "CA";
+                                    leaveTypeTracking = "ph";
+                                } else if (leave === "rl") {
+                                    displayValue = "CG";
+                                    leaveTypeTracking = "rl";
+                                } else if (leave === "ca") {
+                                    displayValue = "CA";
+                                    leaveTypeTracking = "valid";
+                                } else if (leave !== "" && leave !== "valid") {
+                                    displayValue = dayInfo.leave.toUpperCase();
+                                    leaveTypeTracking = leave;
+                                }
+                            }
+
+                            let disabledAttr = isClickable ? "" : 'disabled="disabled"';
+                            let cursorStyle = isClickable ? "cursor:pointer;" : "cursor:not-allowed; opacity: 0.4; pointer-events: none; background-color: #f9f9f9;";
+
+                            tbodyHtml += `<td>
+                <a class="btn attendance-toggle" 
+                   data-emplid="${staffNo}" 
+                   data-date="${d}" 
+                   data-leavetype="${leaveTypeTracking}"
+                   ${disabledAttr}
+                   style="display:block; ${cursorStyle}">
+                   <span class="attendance-text">${displayValue}</span>
+                </a>
+            </td>`;
+                        }
+
+                        uniquework_name.forEach(wn => {
+                            for (let i = 0; i < 7; i++) {
+                                let d = moment(startDate).add(i, 'days').format('YYYY-MM-DD');
+                                if (groupedData[staffNo].work_data[wn] && groupedData[staffNo].work_data[wn].hasOwnProperty(d)) {
+                                    let currentCodeVal = groupedData[staffNo].work_data[wn][d];
+                                    let reportCode = groupedData[staffNo].work_rpt_codes[wn][d];
+                                    let iconClass = "fa-minus fa-rotate-90";
+                                    if (currentCodeVal === "dp") iconClass = "fa-plus";
+                                    else if (currentCodeVal === "up") iconClass = "fa-minus";
+                                    tbodyHtml += `<td><a class="btn workplan-toggle" data-emplid="${staffNo}" data-date="${d}" data-workname="${wn}" data-rptcode="${reportCode}" data-code="${currentCodeVal}"><i class="fa ${iconClass}"></i></a></td>`;
+                                } else {
+                                    tbodyHtml += `<td style="background-color: #f9f9f9; pointer-events: none;"></td>`;
+                                }
+                            }
+                        });
+
+                        let remarksArray = staffRemarksMap[staffNo] ? [...staffRemarksMap[staffNo]] : [];
+                        let staffRemarks = remarksArray.join(', ');
+                        tbodyHtml += `<td>${staffRemarks}</td>`;
+                        tbodyHtml += `</tr>`;
+                    }
+
+                    const footerMapping = [
+                        { label: 'TOTAL ATTENDANCE', attKey: 'valid', type: 'attendance' },
+                        { label: 'TOTAL YEARLY LEAVE', attKey: 'al', type: 'leave' },
+                        { label: 'TOTAL SICK LEAVE', attKey: 'mc', type: 'leave' },
+                        { label: 'TOTAL ABSENT', attKey: 'ab', type: 'leave' },
+                        { label: 'TOTAL CUTI EHSAN', attKey: 'cs', type: 'leave' },
+                        { label: 'TOTAL PUBLIC HOLIDAY', attKey: 'ph', type: 'leave' },
+                        { label: 'TOTAL REPLACEMENT LEAVE', attKey: 'rl', type: 'leave' }
+                    ];
+
+                    footerMapping.forEach(rowConfig => {
+                        tbodyHtml += `<tr class="summary-row" style="font-weight:bold; background-color:#ffffff !important;">` +
+                            `<td class="merged-style-left">${rowConfig.label}</td>` +
+                            `<td class="merged-style-middle"></td>` +
+                            `<td class="merged-style-right"></td>`;
+
+                        attStats[rowConfig.attKey].forEach((val, i) => {
+                            let attDisplayVal = (rowConfig.label === 'TOTAL ATTENDANCE') ? '' : (val === 0 ? '' : val);
+                            tbodyHtml += `<td class="summary-att-cell" data-day="${i}" data-key="${rowConfig.attKey}">${attDisplayVal}</td>`;
+                        });
+
+                        uniquework_name.forEach(wn => {
+                            for (let i = 0; i < 7; i++) {
+                                let displayVal = "";
+                                if (rowConfig.label === 'TOTAL ATTENDANCE') {
+                                    let total = (workStats[wn].dp[i] || 0) + (workStats[wn].up[i] || 0);
+                                    displayVal = total > 0 ? total : "";
+                                }
+                                tbodyHtml += `<td class="total-cell" data-rowtype="${rowConfig.type}" data-workname="${wn}" data-day="${i}">${displayVal}</td>`;
+                            }
+                        });
+                        tbodyHtml += `<td></td>`;
+                        tbodyHtml += '</tr>';
+                    });
+
+                    tbodyHtml += `<tr class="summary-row" style="font-weight:bold; background-color:#ffffff !important;">` +
+                        `<td class="merged-style-left">ADDITIONAL INFO</td>` +
+                        `<td class="merged-style-middle"></td>` +
+                        `<td class="merged-style-right"></td>`;
+
+                    for (let i = 0; i < 7; i++) { tbodyHtml += `<td></td>`; }
+                    uniquework_name.forEach((wn) => {
+                        for (let i = 0; i < 7; i++) {
+                            let d = moment(startDate).add(i, 'days').format('YYYY-MM-DD');
+                            let info = dailyAdditionalMap[`${d}_${wn}`] || "";
+                            tbodyHtml += `<td><div class="vertical-text">${info}</div></td>`;
+                        }
+                    });
+                    tbodyHtml += `<td></td>`;
+                    tbodyHtml += '</tr>';
+
+                    targetTableIds.forEach(id => {
+                        $(id).find('thead').html(theadHtml);
+                        $(id).find('tbody').html(tbodyHtml);
+                    });
+
+                    const whiteRowStylePatch = `
+    <style id="forceWhiteTableLayout">
+        #tableRep, #tableRepNormal, #tableRepEng, #tableRepCI,
+        #tableRep tbody tr, #tableRepNormal tbody tr, #tableRepEng tbody tr, #tableRepCI tbody tr,
+        #tableRep tbody td, #tableRepNormal tbody td, #tableRepEng tbody td, #tableRepCI tbody td {
+            background-color: #ffffff !important;
+        }
+        .DTFC_LeftBodyWrapper, .DTFC_LeftBodyWrapper table, .DTFC_LeftBodyWrapper tbody tr td {
+            background-color: #ffffff !important;
+        }
+        #tableRep thead th, #tableRepNormal thead th, #tableRepEng thead th, #tableRepCI thead th,
+        .dataTables_scrollHead table thead th,
+        .DTFC_LeftHeadWrapper table thead th {
+            text-align: center !important;
+            vertical-align: middle !important;
+        }
+        .merged-style-left { border-right: none !important; text-align: left !important; }
+        .merged-style-middle { border-left: none !important; border-right: none !important; }
+        .merged-style-right { border-left: none !important; }
+    </style>`;
+                    $('#forceWhiteTableLayout').remove();
+                    $('head').append(whiteRowStylePatch);
+
+                    function getFooterDataArray(tableSelector) {
+                        let rows = [];
+                        footerMapping.forEach(rowConfig => {
+                            let fullRow = [rowConfig.label, '', ''];
+
+                            for (let i = 0; i < 7; i++) {
+                                let val = $(tableSelector).find(`.summary-att-cell[data-day="${i}"][data-key="${rowConfig.attKey}"]`).text().trim();
+                                let exportAttVal = (rowConfig.label === 'TOTAL ATTENDANCE') ? '' : val;
+                                fullRow.push(exportAttVal);
+                            }
+
+                            uniquework_name.forEach(wn => {
+                                for (let i = 0; i < 7; i++) {
+                                    let displayVal = "";
+                                    if (rowConfig.label === 'TOTAL ATTENDANCE') {
+                                        let total = (workStats[wn].dp[i] || 0) + (workStats[wn].up[i] || 0);
+                                        displayVal = total > 0 ? String(total) : "";
+                                    }
+                                    fullRow.push(displayVal);
+                                }
+                            });
+                            fullRow.push('');
+                            rows.push(fullRow);
+                        });
+
+                        let addInfoRow = ['ADDITIONAL INFO', '', ''];
+                        for (let i = 0; i < 7; i++) { addInfoRow.push(''); }
+                        uniquework_name.forEach((wn) => {
+                            for (let i = 0; i < 7; i++) {
+                                let d = moment(startDate).add(i, 'days').format('YYYY-MM-DD');
+                                addInfoRow.push(dailyAdditionalMap[`${d}_${wn}`] || "");
+                            }
+                        });
+                        addInfoRow.push('');
+                        rows.push(addInfoRow);
+                        return rows;
+                    }
+
+                    function getCleanCellData(node) {
+                        let $node = $(node);
+                        let $toggleBtn = $node.find('.workplan-toggle');
+                        if ($toggleBtn.length > 0) {
+                            let code = $toggleBtn.data('code');
+                            if (code === 'dp') return '+';
+                            if (code === 'up') return '-';
+                            if (code === 'pl') return '|';
+                            return '';
+                        }
+                        let $span = $node.find('span');
+                        if ($span.length > 0) return $span.text().trim();
+                        return $node.text().trim();
+                    }
+
+                    function getExcelColumnName(colIdx) {
+                        let alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+                        let columnName = "";
+                        while (colIdx >= 0) {
+                            columnName = alphabet[colIdx % 26] + columnName;
+                            colIdx = Math.floor(colIdx / 26) - 1;
+                        }
+                        return columnName;
+                    }
+
+                    targetTableIds.forEach(id => {
+                        if ($(id).length > 0) {
+                            $(id).addClass('table table-bordered').DataTable({
+                                dom: '<"selected-values"fB>rtip',
+                                buttons: [
+                                    {
+                                        extend: 'excel',
+                                        filename: function () {
+                                            let fileKmuj = typeof kmuj !== 'undefined' ? kmuj : '';
+                                            let fileSection = typeof section !== 'undefined' ? section : '';
+                                            let fileGang = typeof gang !== 'undefined' ? gang : '';
+                                            let fileSdate = typeof sdate !== 'undefined' ? sdate : '';
+                                            let fileEdate = typeof edate !== 'undefined' ? edate : '';
+                                            return 'WeeklyProgramme(R1) ' + fileKmuj + '-' + fileSection + '_' + fileSdate + '_to_' + fileEdate;
+                                        },
+                                        title: null,
+                                        header: false,
+                                        exportOptions: {
+                                            rows: ':visible',
+                                            format: { body: function (d, r, c, n) { return getCleanCellData(n); } }
+                                        },
+                                        customize: function (xlsx) {
+                                            let sheet = xlsx.xl.worksheets['sheet1.xml'];
+                                            let styleSheet = xlsx.xl['styles.xml'];
+                                            let parser = new DOMParser();
+
+                                            function parseXmlNode(xmlStr) {
+                                                return sheet.importNode(parser.parseFromString(xmlStr, "text/xml").documentElement, true);
+                                            }
+
+                                            let borders = styleSheet.getElementsByTagName('borders')[0];
+                                            let newBorderXml = `<border>` +
+                                                `<left style="thin"><color indexed="64"/></left>` +
+                                                `<right style="thin"><color indexed="64"/></right>` +
+                                                `<top style="thin"><color indexed="64"/></top>` +
+                                                `<bottom style="thin"><color indexed="64"/></bottom>` +
+                                                `</border>`;
+                                            borders.appendChild(styleSheet.importNode(parser.parseFromString(newBorderXml, "text/xml").documentElement, true));
+                                            let borderIdx = borders.childNodes.length - 1;
+
+                                            let cellXfs = styleSheet.getElementsByTagName('cellXfs')[0];
+
+                                            function addStyle(border, horizontal, vertical, textRotation) {
+                                                let xf = styleSheet.createElement('xf');
+                                                xf.setAttribute('numFmtId', '0');
+                                                xf.setAttribute('fontId', '0');
+                                                xf.setAttribute('fillId', '0');
+                                                xf.setAttribute('borderId', border ? borderIdx : '0');
+                                                xf.setAttribute('xfId', '0');
+                                                if (border) xf.setAttribute('applyBorder', '1');
+                                                xf.setAttribute('applyAlignment', '1');
+
+                                                let align = styleSheet.createElement('alignment');
+                                                if (horizontal) align.setAttribute('horizontal', horizontal);
+                                                if (vertical) align.setAttribute('vertical', vertical);
+                                                if (textRotation) align.setAttribute('textRotation', textRotation);
+
+                                                xf.appendChild(align);
+                                                cellXfs.appendChild(xf);
+                                                return cellXfs.childNodes.length - 1;
+                                            }
+
+                                            let centerHeaderStyleIdx = addStyle(true, 'center', 'center', null);
+                                            let borderedStyleIdx = centerHeaderStyleIdx;
+                                            let rotBorderedStyleIdx = addStyle(true, 'center', 'center', '90');
+                                            let leftLabelStyleIdx = addStyle(true, 'left', 'center', null);
+                                            let rightAlignStyleIdx = addStyle(false, 'right', 'center', null);
+
+                                            let maxBodyCols = 0;
+                                            $('row', sheet).each(function () {
+                                                let count = $(this).find('c').length;
+                                                if (count > maxBodyCols) maxBodyCols = count;
+                                            });
+
+                                            let header1Len = (typeof headerRow1 !== 'undefined' && headerRow1) ? headerRow1.length : 0;
+                                            let numCols = Math.max(header1Len, maxBodyCols);
+                                            let lastColLetter = getExcelColumnName(numCols - 1);
+
+                                            let startLabelColIdx = Math.max(0, numCols - 5);
+                                            let endLabelColIdx = Math.max(0, numCols - 3);
+                                            let startValColIdx = Math.max(0, numCols - 2);
+
+                                            let startLabelColLetter = getExcelColumnName(startLabelColIdx);
+                                            let endLabelColLetter = getExcelColumnName(endLabelColIdx);
+                                            let startValColLetter = getExcelColumnName(startValColIdx);
+                                            let distSecEndColLetter = getExcelColumnName(Math.max(0, startLabelColIdx - 1));
+
+                                            let titleReportDateRange = typeof reportDateRange !== 'undefined' ? reportDateRange : '';
+                                            let titleKmuj = typeof kmuj !== 'undefined' ? kmuj : '';
+                                            let titleSection = typeof section !== 'undefined' ? section : '';
+                                            let titleGang = typeof gang !== 'undefined' ? gang : '';
+                                            let titleWeekNo = typeof weekNo !== 'undefined' ? weekNo : '';
+                                            let titleWeekEndingDate = typeof weekEndingDate !== 'undefined' ? weekEndingDate : '';
+
+                                            let row1Xml = `<row r="1"><c t="inlineStr" r="A1"><is><t><![CDATA[KTM BERHAD - WEEKLY PROGRAMME (R1) - ${titleReportDateRange}]]></t></is></c></row>`;
+                                            let row2Xml = `<row r="2">` +
+                                                `<c t="inlineStr" r="A2"><is><t><![CDATA[DISTRICT: KMUJ ${titleKmuj}]]></t></is></c>` +
+                                                `<c t="inlineStr" r="${startLabelColLetter}2" s="${rightAlignStyleIdx}"><is><t><![CDATA[WEEK NO:]]></t></is></c>` +
+                                                `<c t="inlineStr" r="${startValColLetter}2" s="${rightAlignStyleIdx}"><is><t><![CDATA[${titleWeekNo}]]></t></is></c>` +
+                                                `</row>`;
+                                            let row3Xml = `<row r="3">` +
+                                                `<c t="inlineStr" r="A3"><is><t><![CDATA[SECTION: MUJ ${titleSection}]]></t></is></c>` +
+                                                `<c t="inlineStr" r="${startLabelColLetter}3" s="${rightAlignStyleIdx}"><is><t><![CDATA[WEEK ENDING:]]></t></is></c>` +
+                                                `<c t="inlineStr" r="${startValColLetter}3" s="${rightAlignStyleIdx}"><is><t><![CDATA[${titleWeekEndingDate}]]></t></is></c>` +
+                                                `</row>`;
+                                            let row4Xml = `<row r="4"><c t="inlineStr" r="A4"><is><t><![CDATA[GANG: ${titleGang}]]></t></is></c></row>`;
+                                            let row5Xml = '<row r="5"></row>';
+
+                                            let row6Xml = '<row r="6" ht="24" customHeight="1">';
+                                            let row7Xml = '<row r="7" ht="20" customHeight="1">';
+
+                                            for (let c = 0; c < numCols; c++) {
+                                                let colRef = getExcelColumnName(c);
+                                                let val1 = (typeof headerRow1 !== 'undefined' && headerRow1[c] != null) ? String(headerRow1[c]).toUpperCase() : '';
+                                                let val2 = (typeof headerRow2 !== 'undefined' && headerRow2[c] != null) ? String(headerRow2[c]).toUpperCase() : '';
+
+                                                row6Xml += `<c t="inlineStr" r="${colRef}6" s="${centerHeaderStyleIdx}"><is><t><![CDATA[${val1}]]></t></is></c>`;
+                                                row7Xml += `<c t="inlineStr" r="${colRef}7" s="${centerHeaderStyleIdx}"><is><t><![CDATA[${val2}]]></t></is></c>`;
+                                            }
+                                            row6Xml += '</row>';
+                                            row7Xml += '</row>';
+
+                                            let finalBodyRowIdx = 8;
+                                            $('row', sheet).each(function () {
+                                                let $row = $(this);
+                                                let currentDocRow = parseInt($row.attr('r'));
+                                                let newDocRow = currentDocRow + 7;
+
+                                                $row.attr('r', newDocRow);
+                                                if (newDocRow > finalBodyRowIdx) { finalBodyRowIdx = newDocRow; }
+
+                                                let existingCells = {};
+                                                $('c', $row).each(function () {
+                                                    let cellRef = $(this).attr('r');
+                                                    let colPart = cellRef.match(/[A-Z]+/)[0];
+                                                    existingCells[colPart] = $(this);
+                                                });
+
+                                                $row.empty();
+
+                                                for (let c = 0; c < numCols; c++) {
+                                                    let colRef = getExcelColumnName(c);
+                                                    let cellRef = `${colRef}${newDocRow}`;
+
+                                                    if (existingCells[colRef]) {
+                                                        let $c = existingCells[colRef];
+                                                        $c.attr('r', cellRef);
+                                                        $c.attr('s', borderedStyleIdx);
+                                                        $row.append($c);
+                                                    } else {
+                                                        $row.append(`<c t="inlineStr" r="${cellRef}" s="${borderedStyleIdx}"><is><t></t></is></c>`);
+                                                    }
+                                                }
+                                            });
+
+                                            let sheetData = sheet.getElementsByTagName('sheetData')[0];
+                                            let footerMappingLen = (typeof footerMapping !== 'undefined' && footerMapping) ? footerMapping.length : 0;
+
+                                            $('row', sheetData).each(function () {
+                                                let rIdx = parseInt($(this).attr('r'));
+                                                if (rIdx > (finalBodyRowIdx - (footerMappingLen + 1))) {
+                                                    $(this).remove();
+                                                }
+                                            });
+
+                                            let currentExcelRow = (finalBodyRowIdx - (footerMappingLen + 1)) + 1;
+                                            let footerRowsData = typeof getFooterDataArray === 'function' ? getFooterDataArray(id) : [];
+                                            let summaryMergeRows = [];
+
+                                            footerRowsData.forEach((rowArr) => {
+                                                let isAddInfoRow = (rowArr[0] === 'ADDITIONAL INFO');
+                                                let footerRowXml = isAddInfoRow
+                                                    ? `<row r="${currentExcelRow}" ht="140" customHeight="1">`
+                                                    : `<row r="${currentExcelRow}">`;
+
+                                                summaryMergeRows.push(currentExcelRow);
+
+                                                for (let cIdx = 0; cIdx < numCols; cIdx++) {
+                                                    let colRef = getExcelColumnName(cIdx);
+                                                    let cellVal = rowArr[cIdx];
+                                                    let cleanVal = (cellVal === null || cellVal === undefined) ? "" : String(cellVal).trim();
+
+                                                    if (isAddInfoRow) { cleanVal = cleanVal.toUpperCase(); }
+
+                                                    let isNumeric = cleanVal !== "" && /^\d+$/.test(cleanVal);
+                                                    let currentStyle = borderedStyleIdx;
+                                                    if (cIdx === 0) { currentStyle = leftLabelStyleIdx; }
+                                                    else if (isAddInfoRow) { currentStyle = rotBorderedStyleIdx; }
+
+                                                    if (isNumeric && !isAddInfoRow) {
+                                                        footerRowXml += `<c r="${colRef}${currentExcelRow}" s="${currentStyle}"><v>${cleanVal}</v></c>`;
+                                                    } else {
+                                                        footerRowXml += `<c t="inlineStr" r="${colRef}${currentExcelRow}" s="${currentStyle}"><is><t><![CDATA[${cleanVal}]]></t></is></c>`;
+                                                    }
+                                                }
+
+                                                footerRowXml += `</row>`;
+                                                sheetData.appendChild(parseXmlNode(footerRowXml));
+                                                currentExcelRow++;
+                                            });
+
+                                            sheetData.appendChild(parseXmlNode(`<row r="${currentExcelRow}"></row>`));
+                                            currentExcelRow++;
+
+                                            let timeColIdxStart = Math.max(3, numCols - 2);
+                                            let timeColIdxEnd = Math.max(timeColIdxStart, numCols - 1);
+                                            let pwdEndColIdx = Math.max(2, timeColIdxStart - 1);
+                                            let pwdColIdx = Math.max(2, pwdEndColIdx - 10);
+
+                                            let pwdColLetter = getExcelColumnName(pwdColIdx);
+                                            let pwdEndColLetter = getExcelColumnName(pwdEndColIdx);
+                                            let timeStartColLetter = getExcelColumnName(timeColIdxStart);
+                                            let timeEndColLetter = getExcelColumnName(timeColIdxEnd);
+
+                                            let legendMergeRows = [];
+                                            let infoLayoutData = [
+                                                { a: "C.E - Compassionate Leave", c: "PANDUAN WAKTU KERJA", d: "" },
+                                                { a: "C.T - Yearly Leave", c: "Isnin - Khamis", d: "(0700 - 1645)" },
+                                                { a: "T.H - Not Present", c: "Waktu Rehat", d: "(1200 - 1300)" },
+                                                { a: "S - Sick", c: "Jumaat", d: "(0700 - 1300)" },
+                                                { a: "C.A - Public Holiday", c: "Perondaan Landasan, Off Day, Rehat Minggu, Cuti Umum dan Gantian", d: "(0700 - 1500)" },
+                                                { a: "C.G - Replacement Leave", c: "", d: "" }
+                                            ];
+
+                                            infoLayoutData.forEach(info => {
+                                                let rowXml = `<row r="${currentExcelRow}">`;
+                                                if (info.a) { rowXml += `<c t="inlineStr" r="A${currentExcelRow}"><is><t><![CDATA[${info.a}]]></t></is></c>`; }
+                                                if (info.c) {
+                                                    rowXml += `<c t="inlineStr" r="${pwdColLetter}${currentExcelRow}"><is><t><![CDATA[${info.c}]]></t></is></c>`;
+                                                    for (let c = pwdColIdx + 1; c <= pwdEndColIdx; c++) {
+                                                        let colName = getExcelColumnName(c);
+                                                        rowXml += `<c t="inlineStr" r="${colName}${currentExcelRow}"><is><t></t></is></c>`;
+                                                    }
+                                                    if (pwdEndColIdx > pwdColIdx) { legendMergeRows.push(`${pwdColLetter}${currentExcelRow}:${pwdEndColLetter}${currentExcelRow}`); }
+                                                }
+                                                if (info.d) {
+                                                    rowXml += `<c t="inlineStr" r="${timeStartColLetter}${currentExcelRow}" s="${rightAlignStyleIdx}"><is><t><![CDATA[${info.d}]]></t></is></c>`;
+                                                    if (timeColIdxEnd > timeColIdxStart) {
+                                                        rowXml += `<c t="inlineStr" r="${timeEndColLetter}${currentExcelRow}" s="${rightAlignStyleIdx}"><is><t></t></is></c>`;
+                                                        legendMergeRows.push(`${timeStartColLetter}${currentExcelRow}:${timeEndColLetter}${currentExcelRow}`);
+                                                    }
+                                                }
+                                                rowXml += `</row>`;
+                                                sheetData.appendChild(parseXmlNode(rowXml));
+                                                currentExcelRow++;
+                                            });
+
+                                            sheetData.appendChild(parseXmlNode(`<row r="${currentExcelRow}"></row>`));
+                                            currentExcelRow++;
+
+                                            let preparerName = (typeof updatedByPerson !== 'undefined' && updatedByPerson) ? updatedByPerson : '';
+                                            sheetData.appendChild(parseXmlNode(`<row r="${currentExcelRow}"><c t="inlineStr" r="A${currentExcelRow}"><is><t><![CDATA[PREPARED BY PWI: ${preparerName}]]></t></is></c></row>`));
+                                            currentExcelRow++;
+                                            sheetData.appendChild(parseXmlNode(`<row r="${currentExcelRow}"><c t="inlineStr" r="A${currentExcelRow}"><is><t><![CDATA[RECEIVED BY GANGER]]></t></is></c></row>`));
+
+                                            sheetData.insertBefore(parseXmlNode(row7Xml), sheetData.firstChild);
+                                            sheetData.insertBefore(parseXmlNode(row6Xml), sheetData.firstChild);
+                                            sheetData.insertBefore(parseXmlNode(row5Xml), sheetData.firstChild);
+                                            sheetData.insertBefore(parseXmlNode(row4Xml), sheetData.firstChild);
+                                            sheetData.insertBefore(parseXmlNode(row3Xml), sheetData.firstChild);
+                                            sheetData.insertBefore(parseXmlNode(row2Xml), sheetData.firstChild);
+                                            sheetData.insertBefore(parseXmlNode(row1Xml), sheetData.firstChild);
+
+                                            let mergeCells = sheet.getElementsByTagName('mergeCells')[0];
+                                            if (!mergeCells) {
+                                                mergeCells = sheet.createElement('mergeCells');
+                                                sheet.appendChild(mergeCells);
+                                            } else {
+                                                while (mergeCells.firstChild) { mergeCells.removeChild(mergeCells.firstChild); }
+                                            }
+
+                                            let mergeRanges = [];
+                                            mergeRanges.push('A6:A7');
+                                            mergeRanges.push('B6:B7');
+                                            mergeRanges.push('C6:C7');
+                                            let remarksColLetter = getExcelColumnName(numCols - 1);
+                                            mergeRanges.push(`${remarksColLetter}6:${remarksColLetter}7`);
+                                            mergeRanges.push(`A1:${lastColLetter}1`);
+                                            mergeRanges.push(`A2:${distSecEndColLetter}2`);
+                                            mergeRanges.push(`A3:${distSecEndColLetter}3`);
+                                            mergeRanges.push(`${startLabelColLetter}2:${endLabelColLetter}2`);
+                                            mergeRanges.push(`${startLabelColLetter}3:${endLabelColLetter}3`);
+                                            mergeRanges.push(`${startValColLetter}2:${lastColLetter}2`);
+                                            mergeRanges.push(`${startValColLetter}3:${lastColLetter}3`);
+
+                                            let categoryStartCols = [];
+                                            if (typeof headerRow1 !== 'undefined' && headerRow1) {
+                                                for (let c = 3; c < numCols - 1; c++) {
+                                                    let colVal = headerRow1[c];
+                                                    if (colVal !== undefined && colVal !== null && String(colVal).trim() !== '') {
+                                                        categoryStartCols.push(c);
+                                                    }
+                                                }
+                                            }
+
+                                            for (let i = 0; i < categoryStartCols.length; i++) {
+                                                let startIdx = categoryStartCols[i];
+                                                let nextStartIdx = (i + 1 < categoryStartCols.length) ? categoryStartCols[i + 1] : numCols - 1;
+                                                let endIdx = Math.min(startIdx + 6, nextStartIdx - 1);
+                                                if (endIdx > startIdx) {
+                                                    let startColLetter = getExcelColumnName(startIdx);
+                                                    let endColLetter = getExcelColumnName(endIdx);
+                                                    mergeRanges.push(`${startColLetter}6:${endColLetter}6`);
+                                                }
+                                            }
+
+                                            summaryMergeRows.forEach(rIdx => { mergeRanges.push(`A${rIdx}:C${rIdx}`); });
+                                            legendMergeRows.forEach(range => { mergeRanges.push(range); });
+
+                                            mergeRanges.forEach(range => {
+                                                let mergeCell = sheet.createElement('mergeCell');
+                                                mergeCell.setAttribute('ref', range);
+                                                mergeCells.appendChild(mergeCell);
+                                            });
+
+                                            mergeCells.setAttribute('count', mergeCells.childNodes.length);
+                                        }
+                                    }
+                                ],
+                                responsive: false,
+                                autoWidth: false,
+                                paging: false,
+                                ordering: false,
+                                fixedColumns: { left: 3 },
+                                columnDefs: [
+                                    { targets: '_all', className: 'dt-center head-center' }
+                                ],
+                                createdRow: function (row) {
+                                    if ($(row).hasClass('summary-row')) {
+                                        $('td', row).css('background-color', '#ffffff');
+                                        $('td:gt(2)', row).addClass('text-nowrap align-middle text-center');
+                                    } else {
+                                        $('td', row).addClass('text-nowrap align-middle text-center');
+                                    }
+                                },
+                                initComplete: function () {
+                                    setTimeout(() => {
+                                        this.api().columns.adjust();
+                                    }, 200);
+                                }
+                            });
+                        }
+                    });
+
+                    let topMetadataHtml = `
+    <div id="tableMetadataViewTop" class="mt-2 mb-3 p-2" style="font-size: 15px; border-radius: 0 4px 4px 0;">
+        <div style="display: flex; justify-content: flex-end; align-items: flex-start; width: 100%;">
+            <div style="text-align: right; padding-right: 15px;">
+                <div style="margin-bottom: 4px;"><strong>Week No :</strong> ${weekNumber}</div>
+                <div><strong>Week Ending :</strong> ${weekEndingStr}</div>
+                <br>
+                <div><strong>Prepared By PWI:</strong> ${updatedByPerson}</div>
+            </div>
+        </div>
+    </div>`;
+                    $('.selected-values').first().after(topMetadataHtml);
+                },
+                error: function () { swarning("Failed to load reports."); }
+            });
+        }
+
+    </script>
+}
+
+
+

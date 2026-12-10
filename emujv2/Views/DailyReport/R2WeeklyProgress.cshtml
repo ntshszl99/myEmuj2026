@@ -216,7 +216,7 @@
                                                 <span id="htmlVerifiedByPWEng">-</span>
                                             </td>
                                             <td id="tdVerifyActionEng" style="width: 150px; vertical-align: middle;">
-                                                <button type="button" id="btnVerifyEng" class="btn btn-sm btn-success w-100" style="font-size: 13px;">Verify</button>
+                                                <button type="button" id="btnVerifyEng" class="btn btn-sm btn-success w-100" style="font-size: 13px;" disabled>Verify</button>
                                                 <span id="htmlVerifiedAtEng_Display"></span>
                                             </td>
                                         </tr>
@@ -501,8 +501,8 @@
                     localStorage.setItem("selScn", scn);
                     var sdate = localStorage.getItem("selHar") || "";
                     var edate = localStorage.getItem("selHarE") || "";
-                    listReports(kmj, scn, sdate, edate);
-                    salertSave(sdate !== "" ? 'Searching for: ' + sdate + ' to ' + edate : 'Searching all dates for ' + kmj);
+                    if (!listReports(kmj, scn, sdate, edate)) return;
+                    salertSave('Searching for: ' + sdate + ' to ' + edate);
                 });
             }
 
@@ -562,8 +562,8 @@
                     localStorage.setItem("selScn", scn);
                     var sdate = localStorage.getItem("selHar") || "";
                     var edate = localStorage.getItem("selHarE") || "";
-                    listReports(kmj, scn, sdate, edate);
-                    salertSave(sdate !== "" ? 'Searching for: ' + sdate + ' to ' + edate : 'Searching all dates for ' + kmj);
+                    if (!listReports(kmj, scn, sdate, edate)) return;
+                    salertSave('Searching for: ' + sdate + ' to ' + edate);
                 });
 
                 // ADDED: Verify click handler for Engineer role
@@ -624,8 +624,8 @@
                     localStorage.setItem("selScn", scn);
                     var sdate = localStorage.getItem("selHar") || "";
                     var edate = localStorage.getItem("selHarE") || "";
-                    listReports(kmj, scn, sdate, edate);
-                    salertSave(sdate !== "" ? 'Searching for: ' + sdate + ' to ' + edate : 'Searching all dates for ' + kmj);
+                    if (!listReports(kmj, scn, sdate, edate)) return;
+                    salertSave('Searching for: ' + sdate + ' to ' + edate);
                 });
 
                 $('#btnVerifyCI').off('click').on('click', function () {
@@ -660,8 +660,10 @@
                 $('#btnSearchNormal').on('click', function () {
                     var scn = localStorage.getItem("scn") || "";
                     var kmj = localStorage.getItem("kmuj") || "All Departments";
-                    listReports(kmj, scn, localStorage.getItem("selHar") || "", localStorage.getItem("selHarE") || "");
-                    salertSave('Searching for reports in ' + kmj);
+                    var sdate = localStorage.getItem("selHar") || "";
+                    var edate = localStorage.getItem("selHarE") || "";
+                    if (!listReports(kmj, scn, sdate, edate)) return;
+                    salertSave('Searching for: ' + sdate + ' to ' + edate);
                 });
 
                 $('#btnValidateNormal').off('click').on('click', function () {
@@ -759,32 +761,43 @@
                 return;
             }
 
-            $.ajax({
-                url: linkDepan + "UpdateVerifier",
-                type: 'POST',
-                contentType: 'application/json',
-                beforeSend: function (request) {
-                    request.setRequestHeader("Token", localStorage.getItem('main'));
-                },
-                data: JSON.stringify({
-                    VerifiedBy: currentUserId,
-                    RptCode: commaSeparatedRptCodes
-                }),
-                success: function (response) {
-                    let res = typeof response === "string" ? JSON.parse(response) : response;
+            Swal.fire({
+                title: 'Confirm verification',
+                text: 'Are you sure you want to verify these reports?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, verify',
+                cancelButtonText: 'Cancel'
+            }).then(function (result) {
+                if (!result.isConfirmed) return;
 
-                    if (res.status === "00" || res === "0") {
-                        Swal.fire({ title: 'Success!', text: 'Reports verified successfully.', icon: 'success' });
-                        refreshActiveView();
-                    } else {
-                        Swal.fire({ title: 'Error!', text: 'Update failed: ' + (res.StatusDetail || 'Unknown error'), icon: 'error' });
+                $.ajax({
+                    url: linkDepan + "UpdateVerifier",
+                    type: 'POST',
+                    contentType: 'application/json',
+                    beforeSend: function (request) {
+                        request.setRequestHeader("Token", localStorage.getItem('main'));
+                    },
+                    data: JSON.stringify({
+                        VerifiedBy: currentUserId,
+                        RptCode: commaSeparatedRptCodes
+                    }),
+                    success: function (response) {
+                        let res = typeof response === "string" ? JSON.parse(response) : response;
+
+                        if (res.status === "00" || res === "0") {
+                            Swal.fire({ title: 'Success!', text: 'Reports verified successfully.', icon: 'success' });
+                            refreshActiveView();
+                        } else {
+                            Swal.fire({ title: 'Error!', text: 'Update failed: ' + (res.StatusDetail || 'Unknown error'), icon: 'error' });
+                        }
+                    },
+                    error: function (xhr) {
+                        let errorText = xhr.responseJSON && xhr.responseJSON.StatusDetail ? xhr.responseJSON.StatusDetail : "Server connection error.";
+                        console.error("Critical server error:", xhr);
+                        Swal.fire({ title: 'Error!', text: 'Update failed: ' + errorText, icon: 'error' });
                     }
-                },
-                error: function (xhr) {
-                    let errorText = xhr.responseJSON && xhr.responseJSON.StatusDetail ? xhr.responseJSON.StatusDetail : "Server connection error.";
-                    console.error("Critical server error:", xhr);
-                    Swal.fire({ title: 'Error!', text: 'Update failed: ' + errorText, icon: 'error' });
-                }
+                });
             });
         }
 
@@ -796,32 +809,43 @@
                 return;
             }
 
-            $.ajax({
-                url: linkDepan + "UpdateValidator",
-                type: 'POST',
-                contentType: 'application/json',
-                beforeSend: function (request) {
-                    request.setRequestHeader("Token", localStorage.getItem('main'));
-                },
-                data: JSON.stringify({
-                    ValidatedBy: currentUserId,
-                    RptCode: commaSeparatedRptCodes
-                }),
-                success: function (response) {
-                    let res = typeof response === "string" ? JSON.parse(response) : response;
+            Swal.fire({
+                title: 'Confirm validation',
+                text: 'Are you sure you want to validate these reports?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, validate',
+                cancelButtonText: 'Cancel'
+            }).then(function (result) {
+                if (!result.isConfirmed) return;
 
-                    if (res.status === "00" || res === "0") {
-                        Swal.fire({ title: 'Success!', text: 'Reports validated successfully.', icon: 'success' });
-                        refreshActiveView();
-                    } else {
-                        Swal.fire({ title: 'Error!', text: 'Update failed: ' + (res.StatusDetail || 'Unknown error'), icon: 'error' });
+                $.ajax({
+                    url: linkDepan + "UpdateValidator",
+                    type: 'POST',
+                    contentType: 'application/json',
+                    beforeSend: function (request) {
+                        request.setRequestHeader("Token", localStorage.getItem('main'));
+                    },
+                    data: JSON.stringify({
+                        ValidatedBy: currentUserId,
+                        RptCode: commaSeparatedRptCodes
+                    }),
+                    success: function (response) {
+                        let res = typeof response === "string" ? JSON.parse(response) : response;
+
+                        if (res.status === "00" || res === "0") {
+                            Swal.fire({ title: 'Success!', text: 'Reports validated successfully.', icon: 'success' });
+                            refreshActiveView();
+                        } else {
+                            Swal.fire({ title: 'Error!', text: 'Update failed: ' + (res.StatusDetail || 'Unknown error'), icon: 'error' });
+                        }
+                    },
+                    error: function (xhr) {
+                        let errorText = xhr.responseJSON && xhr.responseJSON.StatusDetail ? xhr.responseJSON.StatusDetail : "Server connection error.";
+                        console.error("Critical server error:", xhr);
+                        Swal.fire({ title: 'Error!', text: 'Update failed: ' + errorText, icon: 'error' });
                     }
-                },
-                error: function (xhr) {
-                    let errorText = xhr.responseJSON && xhr.responseJSON.StatusDetail ? xhr.responseJSON.StatusDetail : "Server connection error.";
-                    console.error("Critical server error:", xhr);
-                    Swal.fire({ title: 'Error!', text: 'Update failed: ' + errorText, icon: 'error' });
-                }
+                });
             });
         }
 
@@ -852,6 +876,11 @@
         }
 
         function listReports(kmuj, section, sdate, edate) {
+            if (!sdate || !edate) {
+                Swal.fire({ title: 'Date required', text: 'Select a start date to load the 7-day report.', icon: 'warning' });
+                return false;
+            }
+
             $.ajax({
                 url: linkDepan + "GetKerja?&Kmuj=" + kmuj + "&Section=" + section + "&SDate=" + sdate + "&Edate=" + edate,
                 type: 'GET',
@@ -940,9 +969,8 @@
                         $('#btnVerifyCI, #btnVerifyEng').hide();
                         $('#htmlVerifiedAtCI_Display, #htmlVerifiedAtEng_Display').text(verifiedAtDate).show();
                     } else {
-                        const isEngineer = ["2", "6"].includes(localStorage.getItem("lvlI"));
-                        $('#btnVerifyCI').prop('disabled', !isValidated).show();
-                        $('#btnVerifyEng').prop('disabled', !(isValidated || isEngineer)).show();
+                        $('#btnVerifyCI').prop('disabled', false).show();
+                        $('#btnVerifyEng').prop('disabled', !isValidated).show();
                         $('#htmlVerifiedAtCI_Display, #htmlVerifiedAtEng_Display').hide();
                     }
 
@@ -978,7 +1006,8 @@
 
                     data.forEach(item => {
                         const dailyTimeTaken = parseFloat(item.daily_timetaken) || 0;
-                        let key = `${item.work_cat_id}_${item.work_name}`;
+                        const reportCode = item.rpt_code || item.Rpt_Code || item.RptCode || '';
+                        let key = `${item.work_cat_id}_${item.work_name}_${reportCode}`;
 
                         if (!groupedMap.has(key)) {
                             groupedMap.set(key, {
@@ -1005,7 +1034,11 @@
                             ];
 
                             if (!ignoredKeys.some(k => dateKey.toLowerCase() === k.toLowerCase()) && /^\d{2}\/\d{2}\/\d{4}$/.test(dateKey)) {
+                                uniqueDates.add(dateKey);
                                 const val = parseFloat(item[dateKey]) || 0;
+                                if (val <= 0) {
+                                    return;
+                                }
                                 const parts = dateKey.split('/');
                                 const dateObj = new Date(parts[2], parts[1] - 1, parts[0]);
                                 const dayOfWeek = dateObj.getDay();
@@ -1014,7 +1047,7 @@
                                     : dayOfWeek === 0 || dayOfWeek === 6;
                                 const multiplier = usesEightHourSchedule ? 8 : (dayOfWeek === 5 ? 5 : 8.75);
                                 const calculatedValue = val > 0
-                                    ? (useTimeTaken ? dailyTimeTaken : val * multiplier)
+                                    ? (useTimeTaken ? dailyTimeTaken * val : val * multiplier)
                                     : 0;
 
                                 const rawNote = item.daily_additional || item.Daily_Additional;
@@ -1035,7 +1068,6 @@
                                     existingRow.TotalTime += calculatedValue;
                                     overallTimeSum += calculatedValue;
                                 }
-                                uniqueDates.add(dateKey);
                             }
                         });
                     });
@@ -1093,7 +1125,7 @@
                     let totalRow = { work_cat_id: '', work_cat_name: 'TOTAL', work_name: '', TotalTime: totalManHoursForGangs.toFixed(2) };
                     sortedDates.forEach(date => {
                         let dateSum = finalData.reduce((sum, row) => sum + (parseFloat(row[date]) || 0), 0);
-                        totalRow[date] = dateSum === 0 ? '' : dateSum.toFixed(2);
+                        totalRow[date] = dateSum.toFixed(2);
                     });
                     finalData.push(totalRow);
 
@@ -1164,7 +1196,9 @@
                             data: date,
                             title: date,
                             className: "text-center align-middle",
-                            render: d => (d == 0 || d === "0.00" || d === "" || d == null) ? "" : d
+                            render: (d, type, row) => row.work_cat_name === "TOTAL"
+                                ? (d == null || d === "" ? "0.00" : d)
+                                : (d == 0 || d === "0.00" || d === "" || d == null) ? "" : d
                         });
                     });
 
@@ -1173,7 +1207,9 @@
                         data: "TotalTime",
                         title: "GRAND TOTAL",
                         className: "text-center align-middle",
-                        render: d => (d == 0 || d === "0.00" || d === "" || d == null) ? "" : d
+                        render: (d, type, row) => row.work_cat_name === "TOTAL"
+                            ? (d == null || d === "" ? "0.00" : d)
+                            : (d == 0 || d === "0.00" || d === "" || d == null) ? "" : d
                     });
 
                     // 2. DAILY ADDITIONAL Column (Before Grand Total)
@@ -1596,6 +1632,7 @@
                 },
                 error: function (xhr) { console.error("Error fetching data:", xhr); }
             });
+            return true;
 
             // Helper: Resets Summary labels back to 0 when empty
             function resetSummaryLabels(updatedByPerson) {

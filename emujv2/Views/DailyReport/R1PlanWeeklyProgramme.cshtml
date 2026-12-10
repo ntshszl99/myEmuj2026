@@ -146,11 +146,12 @@
                                         <div class="row mt-3 mx-5">
                                             <div class="col-6">
                                                 <div class="row">
-                                                    <h6>C.E - Compassionate Leave</h6>
-                                                    <h6>C.T - Yearly Leave</h6>
-                                                    <h6>T.H - Not Present</h6>
+                                                    <h6>CE - Compassionate Leave</h6>
+                                                    <h6>CT - Yearly Leave</h6>
+                                                    <h6>TH - Not Present</h6>
                                                     <h6>S - Sick</h6>
-                                                    <h6>P.H - Public Holiday</h6>
+                                                    <h6>CU - Public Holiday</h6>
+                                                    <h6>CG - Replacement Leave</h6>
                                                 </div>
                                             </div>
                                             <div class="col-6">
@@ -236,11 +237,12 @@
                                             <div class="row mt-3 mx-5">
                                                 <div class="col-6">
                                                     <div class="row">
-                                                        <h6>C.E - Compassionate Leave</h6>
-                                                        <h6>C.T - Yearly Leave</h6>
-                                                        <h6>T.H - Not Present</h6>
+                                                        <h6>CE - Compassionate Leave</h6>
+                                                        <h6>CT - Yearly Leave</h6>
+                                                        <h6>TH - Not Present</h6>
                                                         <h6>S - Sick</h6>
-                                                        <h6>P.H - Public Holiday</h6>
+                                                        <h6>CU - Public Holiday</h6>
+                                                        <h6>CG - Replacement Leave</h6>
                                                     </div>
                                                 </div>
                                                 <div class="col-6">
@@ -321,11 +323,12 @@
                                         <div class="row mt-3 mx-5">
                                             <div class="col-6">
                                                 <div class="row">
-                                                    <h6>C.E - Compassionate Leave</h6>
-                                                    <h6>C.T - Yearly Leave</h6>
-                                                    <h6>T.H - Not Present</h6>
+                                                    <h6>CE - Compassionate Leave</h6>
+                                                    <h6>CT - Yearly Leave</h6>
+                                                    <h6>TH - Not Present</h6>
                                                     <h6>S - Sick</h6>
-                                                    <h6>P.H - Public Holiday</h6>
+                                                    <h6>CU - Public Holiday</h6>
+                                                    <h6>CG - Replacement Leave</h6>
                                                 </div>
                                             </div>
                                             <div class="col-6">
@@ -399,11 +402,12 @@
                                                 <div class="row mt-3 mx-5">
                                                     <div class="col-6">
                                                         <div class="row">
-                                                            <h6>C.E - Compassionate Leave</h6>
-                                                            <h6>C.T - Yearly Leave</h6>
-                                                            <h6>T.H - Not Present</h6>
+                                                            <h6>CE - Compassionate Leave</h6>
+                                                            <h6>CT - Yearly Leave</h6>
+                                                            <h6>TH - Not Present</h6>
                                                             <h6>S - Sick</h6>
-                                                            <h6>P.H - Public Holiday</h6>
+                                                            <h6>CU - Public Holiday</h6>
+                                                            <h6>CG - Replacement Leave</h6>
                                                         </div>
                                                     </div>
                                                     <div class="col-6">
@@ -471,7 +475,6 @@
 
         $(document).ready(function () {
             checkSess();
-            listSection();
             listKMUJ();
             listKMUJonReg();
             listSectionOnKMUJ();
@@ -502,7 +505,7 @@
 
                     if (selectedKmujVal && selectedKmujVal !== "-0" && !selectedKmuj.includes("Select KMUJ")) {
                         $('#section').prop('disabled', false).trigger('change.select2');
-                        listSection(selectedKmuj, selectedSectionValue);
+                        listSection(selectedKmuj, selectedSectionValue, '#section');
                     } else {
                         $('#section')
                             .html('<option value="-0">Select Section</option>')
@@ -548,12 +551,13 @@
                         oldType = 'valid';
                     }
 
-                    // Unify Admin codes with Normal block (using CE)
                     let newType, newDisplay;
-                    if (oldType === 'valid') { newType = 'al'; newDisplay = 'CT'; }
-                    else if (oldType === 'al') { newType = 'mc'; newDisplay = 'S'; }
-                    else if (oldType === 'mc') { newType = 'ab'; newDisplay = 'TH'; }
-                    else if (oldType === 'ab') { newType = 'cs'; newDisplay = 'CE'; }
+                    if (oldType === 'valid') { newType = 'cs'; newDisplay = 'CE'; }
+                    else if (oldType === 'cs') { newType = 'al'; newDisplay = 'CT'; }
+                    else if (oldType === 'al') { newType = 'ab'; newDisplay = 'TH'; }
+                    else if (oldType === 'ab') { newType = 'mc'; newDisplay = 'S'; }
+                    else if (oldType === 'mc') { newType = 'ph'; newDisplay = 'CU'; }
+                    else if (oldType === 'ph') { newType = 'rl'; newDisplay = 'CG'; }
                     else { newType = 'valid'; newDisplay = ''; }
 
                     if (attStats[oldType]) attStats[oldType][dayIndex]--;
@@ -575,6 +579,8 @@
                     else if (newType === 'mc') dbCutiCode = "S";
                     else if (newType === 'ab') dbCutiCode = "TH";
                     else if (newType === 'cs') dbCutiCode = "CE";
+                    else if (newType === 'ph') dbCutiCode = "CU";
+                    else if (newType === 'rl') dbCutiCode = "CG";
                     else if (newType === 'valid') dbCutiCode = "valid";
 
                     autoSaveStaffAttendance(empId, date, dbCutiCode);
@@ -597,7 +603,7 @@
                     console.warn("DEBUG: 'usrRE' is missing! Check where you set this value.");
                 }
 
-                $('#kmujEng, #gangEng').on('change', function (e, selectedSectionValue) {
+                $('#kmujEng').on('change', function (e, selectedSectionValue) {
                     var selectedKmujText = $(this).find('option:selected').text();
                     var selectedKmujVal = $(this).val();
 
@@ -610,7 +616,7 @@
 
                     if (selectedKmujVal && selectedKmujVal !== "-0" && !selectedKmujText.includes("Select KMUJ")) {
                         $('#sectionEng').prop('disabled', false).trigger('change.select2');
-                        listSection(selectedKmujText, selectedSectionValue);
+                        listSection(selectedKmujText, selectedSectionValue, '#sectionEng');
                     } else {
                         $('#sectionEng')
                             .html('<option value="-0">Select Section</option>')
@@ -618,6 +624,12 @@
                             .trigger('change')
                             .trigger('change.select2');
                     }
+                });
+
+                $('#gangEng').on('change', function () {
+                    $('#txtDateEng').val('');
+                    localStorage.removeItem("selHar");
+                    localStorage.removeItem("selHarE");
                 });
 
                 $('#btnSearchEng').on('click', function () {
@@ -752,15 +764,22 @@
           
 
 
-        function listSection(kmuj, selectedSectionValue) {
+        function listSection(kmuj, selectedSectionValue, sectionSelector) {
+            if (!kmuj || kmuj === "Select KMUJ" || kmuj === "-0") {
+                return;
+            }
+
+            var $section = $(sectionSelector || '#section');
+
             $.ajax({
+
                 url: linkDepan + "Kmuj?Kmuj=" + encodeURIComponent(kmuj), 
                 dataType: "json",
                 beforeSend: function (request) {
                     request.setRequestHeader("Token", localStorage.getItem('main'));
                 },
                 success: function (data) {
-                    $("#section, #sectionEng").removeClass("is-invalid");
+                    $section.removeClass("is-invalid");
 
                     var auxArr = [];
                     auxArr.push("<option value='-0'>Select Section</option>");
@@ -770,19 +789,19 @@
                             auxArr.push("<option value='" + value.section_val + "'>" + value.section_name + "</option>");
                         });
 
-                        $('#section, #sectionEng').html('').append(auxArr.join(''));
+                        $section.html('').append(auxArr.join(''));
 
                         if (selectedSectionValue) {
-                            $('#section, #sectionEng').val(selectedSectionValue);
+                            $section.val(selectedSectionValue);
                         }
                     } else {
-                        $('#section, #sectionEng')
+                        $section
                             .html('<option value="-0">Select Section</option>')
                             .addClass("is-invalid")
                             .prop('disabled', true);
                     }
 
-                    $('#section').trigger('change').trigger('change.select2');
+                    $section.trigger('change').trigger('change.select2');
                 },
                 error: function (xhr) {
                     swarning();
@@ -816,6 +835,10 @@
         }
 
         function listKMUJonReg(region, targetID) {
+            if (!region || !targetID) {
+                return;
+            }
+
             $.ajax({
                 url: linkDepan + "RegMalay?Region=" + region,
                 dataType: "json",
@@ -844,6 +867,10 @@
         }
 
         function listSectionOnKMUJ(kmuj, targetID) {
+            if (!kmuj || !targetID) {
+                return;
+            }
+
             $.ajax({
                 url: linkDepan + "Kmuj?Kmuj=" + kmuj,
                 dataType: "json",
@@ -1001,7 +1028,7 @@
                     // =========================================================================
                     // 3. STATISTICS & DATA GROUPING INITIALIZERS
                     // =========================================================================
-                    let attStats = { valid: Array(7).fill(0), al: Array(7).fill(0), mc: Array(7).fill(0), ab: Array(7).fill(0), cs: Array(7).fill(0) };
+                    let attStats = { valid: Array(7).fill(0), al: Array(7).fill(0), mc: Array(7).fill(0), ab: Array(7).fill(0), cs: Array(7).fill(0), ph: Array(7).fill(0), rl: Array(7).fill(0) };
                     let workStats = {};
                     uniquework_name.forEach(name => { workStats[name] = { dp: Array(7).fill(0), up: Array(7).fill(0) }; });
                     let dailyAdditionalMap = {};
@@ -1058,6 +1085,10 @@
                                     attStats.ab[dayIndex]++;
                                 } else if (l === "cs" || l === "ce") {
                                     attStats.cs[dayIndex]++;
+                                } else if (l === "ph" || l === "cu") {
+                                    attStats.ph[dayIndex]++;
+                                } else if (l === "rl" || l === "cg") {
+                                    attStats.rl[dayIndex]++;
                                 } else {
                                     attStats.valid[dayIndex]++;
                                 }
@@ -1096,6 +1127,12 @@
                                 } else if (leave === "cs" || leave === "ce") {
                                     displayValue = "CE";
                                     leaveTypeTracking = "cs";
+                                } else if (leave === "ph" || leave === "cu") {
+                                    displayValue = "CU";
+                                    leaveTypeTracking = "ph";
+                                } else if (leave === "rl" || leave === "cg") {
+                                    displayValue = "CG";
+                                    leaveTypeTracking = "rl";
                                 } else if (leave === "ca") {
                                     displayValue = "CA";
                                     leaveTypeTracking = "valid";
@@ -1143,7 +1180,9 @@
                         { label: 'TOTAL YEARLY LEAVE', attKey: 'al', type: 'leave' },
                         { label: 'TOTAL SICK LEAVE', attKey: 'mc', type: 'leave' },
                         { label: 'TOTAL ABSENT', attKey: 'ab', type: 'leave' },
-                        { label: 'TOTAL CUTI EHSAN', attKey: 'cs', type: 'leave' }
+                        { label: 'TOTAL COMPASSIONATE LEAVE', attKey: 'cs', type: 'leave' },
+                        { label: 'TOTAL PUBLIC HOLIDAY', attKey: 'ph', type: 'leave' },
+                        { label: 'TOTAL REPLACEMENT LEAVE', attKey: 'rl', type: 'leave' }
                     ];
 
                     footerMapping.forEach(rowConfig => {
@@ -1487,11 +1526,12 @@
                                             let legendMergeRows = [];
 
                                             let infoLayoutData = [
-                                                { a: "C.E - Compassionate Leave", c: "PANDUAN WAKTU KERJA", d: "" },
-                                                { a: "C.T - Yearly Leave", c: "Isnin - Khamis", d: "(0700 - 1645)" },
-                                                { a: "T.H - Not Present", c: "Waktu Rehat", d: "(1200 - 1300)" },
+                                                { a: "CE - Compassionate Leave", c: "PANDUAN WAKTU KERJA", d: "" },
+                                                { a: "CT - Yearly Leave", c: "Isnin - Khamis", d: "(0700 - 1645)" },
+                                                { a: "TH - Not Present", c: "Waktu Rehat", d: "(1200 - 1300)" },
                                                 { a: "S - Sick", c: "Jumaat", d: "(0700 - 1300)" },
-                                                { a: "P.H - Public Holiday", c: "Perondaan Landasan, Off Day, Rehat Minggu, Cuti Umum dan Gantian", d: "(0700 - 1500)" }
+                                                { a: "CU - Public Holiday", c: "Perondaan Landasan, Off Day, Rehat Minggu, Cuti Umum dan Gantian", d: "(0700 - 1500)" },
+                                                { a: "CG - Replacement Leave", c: "", d: "" }
                                             ];
 
                                             infoLayoutData.forEach(info => {

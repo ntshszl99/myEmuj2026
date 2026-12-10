@@ -152,11 +152,12 @@
                                         <div class="row mt-3 mx-5">
                                             <div class="col-6">
                                                 <div class="row">
-                                                    <h6>C.E - Compassionate Leave</h6>
-                                                    <h6>C.T - Yearly Leave</h6>
-                                                    <h6>T.H - Not Present</h6>
+                                                    <h6>CE - Compassionate Leave</h6>
+                                                    <h6>CT - Yearly Leave</h6>
+                                                    <h6>TH - Not Present</h6>
                                                     <h6>S - Sick</h6>
-                                                    <h6>P.H - Public Holiday</h6>
+                                                    <h6>CU - Public Holiday</h6>
+                                                    <h6>CG - Replacement Leave</h6>
                                                 </div>
                                             </div>
                                             <div class="col-6">
@@ -242,11 +243,12 @@
                                             <div class="row mt-3 mx-5">
                                                 <div class="col-6">
                                                     <div class="row">
-                                                        <h6>C.E - Compassionate Leave</h6>
-                                                        <h6>C.T - Yearly Leave</h6>
-                                                        <h6>T.H - Not Present</h6>
+                                                        <h6>CE - Compassionate Leave</h6>
+                                                        <h6>CT - Yearly Leave</h6>
+                                                        <h6>TH - Not Present</h6>
                                                         <h6>S - Sick</h6>
-                                                        <h6>P.H - Public Holiday</h6>
+                                                        <h6>CU - Public Holiday</h6>
+                                                        <h6>CG - Replacement Leave</h6>
                                                     </div>
                                                 </div>
                                                 <div class="col-6">
@@ -327,11 +329,12 @@
                                         <div class="row mt-3 mx-5">
                                             <div class="col-6">
                                                 <div class="row">
-                                                    <h6>C.E - Compassionate Leave</h6>
-                                                    <h6>C.T - Yearly Leave</h6>
-                                                    <h6>T.H - Not Present</h6>
+                                                    <h6>CE - Compassionate Leave</h6>
+                                                    <h6>CT - Yearly Leave</h6>
+                                                    <h6>TH - Not Present</h6>
                                                     <h6>S - Sick</h6>
-                                                    <h6>P.H - Public Holiday</h6>
+                                                    <h6>CU - Public Holiday</h6>
+                                                    <h6>CG - Replacement Leave</h6>
                                                 </div>
                                             </div>
                                             <div class="col-6">
@@ -401,19 +404,19 @@
                                             </table>
                                         </div>
                                         <div class="text-center mt-5">
-                                            <button type="button" id="btnBulkSaveNormal" class='btn btn-success'>Submit Weekly Programme</button>
+                                            <button type="button" id="btnBulkSaveNormal" class='btn btn-success' disabled>Submit Weekly Programme</button>
                                         </div>
                                         <div class="card-body">
                                             <div style="margin: 15px 0; padding: 10px; border: 1px solid #e0e0e0; border-radius: 4px; background-color: #f9f9f9;">
                                                 <div class="row mt-3 mx-5">
                                                     <div class="col-6">
                                                         <div class="row">
-                                                            <h6>C.E - Compassionate Leave</h6>
-                                                            <h6>C.T - Yearly Leave</h6>
-                                                            <h6>T.H - Not Present</h6>
+                                                            <h6>CE - Compassionate Leave</h6>
+                                                            <h6>CT - Yearly Leave</h6>
+                                                            <h6>TH - Not Present</h6>
                                                             <h6>S - Sick</h6>
-                                                            <h6>P.H - Public Holiday</h6>
-                                                            <h6>R.L - Replacement Leave</h6>
+                                                            <h6>CU - Public Holiday</h6>
+                                                            <h6>CG - Replacement Leave</h6>
                                                         </div>
                                                     </div>
                                                     <div class="col-6">
@@ -479,7 +482,7 @@
     <script src="~/assets/plugins/select2/select2.min.js"></script>
     <script type="text/javascript">
 
-        let isFormSubmitted = false;
+        let isWeeklyProgrammeSaving = false;
 
         $(document).ready(function () {
 
@@ -490,7 +493,7 @@
                 const $anchor = $(this).closest('a');
                 const href = $anchor.attr('href');
 
-                if (hasSearched && !isFormSubmitted && href && href !== '#' && !href.startsWith('javascript:') && !$anchor.attr('data-toggle')) {
+                if (hasSearched && hasWeeklyProgrammeChanges() && href && href !== '#' && !href.startsWith('javascript:') && !$anchor.attr('data-toggle')) {
 
                     e.preventDefault();
                     e.stopImmediatePropagation();
@@ -508,7 +511,6 @@
 
 
             checkSess();
-            listSection();
             listKMUJ();
             listKMUJonReg();
             listSectionOnKMUJ();
@@ -539,7 +541,7 @@
 
                     if (selectedKmujVal && selectedKmujVal !== "-0" && !selectedKmuj.includes("Select KMUJ")) {
                         $('#section').prop('disabled', false).trigger('change.select2');
-                        listSection(selectedKmuj, selectedSectionValue);
+                        listSection(selectedKmuj, selectedSectionValue, '#section');
                     } else {
                         $('#section')
                             .html('<option value="-0">Select Section</option>')
@@ -588,7 +590,7 @@
                     console.warn("DEBUG: 'usrRE' is missing! Check where you set this value.");
                 }
 
-                $('#kmujEng, #gangEng').on('change', function (e, selectedSectionValue) {
+                $('#kmujEng').on('change', function (e, selectedSectionValue) {
                     var selectedKmujText = $(this).find('option:selected').text();
                     var selectedKmujVal = $(this).val();
 
@@ -607,13 +609,25 @@
 
                     if (selectedKmujVal && selectedKmujVal !== "-0" && !selectedKmujText.includes("Select KMUJ")) {
                         $('#sectionEng').prop('disabled', false).trigger('change.select2');
-                        listSection(selectedKmujText, selectedSectionValue);
+                        listSection(selectedKmujText, selectedSectionValue, '#sectionEng');
                     } else {
                         $('#sectionEng')
                             .html('<option value="-0">Select Section</option>')
                             .prop('disabled', true)
                             .trigger('change')
                             .trigger('change.select2');
+                    }
+                });
+
+                $('#gangEng').on('change', function () {
+                    $('#txtDateEng').val('');
+                    localStorage.removeItem("selHar");
+                    localStorage.removeItem("selHarE");
+
+                    var drp = $('#txtDateEng').data('daterangepicker');
+                    if (drp) {
+                        drp.setStartDate(moment());
+                        drp.setEndDate(moment());
                     }
                 });
 
@@ -781,7 +795,7 @@
                 $("#contentNormal").off('click', '.attendance-toggle').on('click', '.attendance-toggle', function (e) {
                     e.preventDefault();
                     const $btn = $(this);
-                    if ($btn.attr('disabled')) return false;
+                    if ($btn.attr('disabled') || isWeeklyProgrammeSaving) return false;
 
                     const currentStartDate = localStorage.getItem("selHar") || "";
                     if (!currentStartDate) return false;
@@ -795,12 +809,12 @@
                     if (oldType === '' || oldType === 'NULL' || oldType === 'null') oldType = 'valid';
 
                     let newType, newDisplay;
-                    if (oldType === 'valid') { newType = 'al'; newDisplay = 'CT'; }
-                    else if (oldType === 'al') { newType = 'mc'; newDisplay = 'S'; }
-                    else if (oldType === 'mc') { newType = 'ab'; newDisplay = 'TH'; }
-                    else if (oldType === 'ab') { newType = 'cs'; newDisplay = 'CE'; }
-                    else if (oldType === 'cs') { newType = 'ph'; newDisplay = 'PH'; }
-                    else if (oldType === 'ph') { newType = 'rl'; newDisplay = 'RL'; }
+                    if (oldType === 'valid') { newType = 'cs'; newDisplay = 'CE'; }
+                    else if (oldType === 'cs') { newType = 'al'; newDisplay = 'CT'; }
+                    else if (oldType === 'al') { newType = 'ab'; newDisplay = 'TH'; }
+                    else if (oldType === 'ab') { newType = 'mc'; newDisplay = 'S'; }
+                    else if (oldType === 'mc') { newType = 'ph'; newDisplay = 'CU'; }
+                    else if (oldType === 'ph') { newType = 'rl'; newDisplay = 'CG'; }
                     else { newType = 'valid'; newDisplay = ''; }
 
                     $btn.data('leavetype', newType);
@@ -809,12 +823,15 @@
                     const $table = $btn.closest('table');
                     const colIndex = $btn.closest('td').index();
                     updateColumnTotals($table, colIndex, dayIndex);
+                    updateWeeklyProgrammeSubmitState();
 
                 });
 
                 // --- WORKPLAN TOGGLE EVENT (4-STATE CYCLE: DP -> UP -> PL -> EMPTY) ---
                 $("#contentNormal").off('click', '.workplan-toggle').on('click', '.workplan-toggle', function (e) {
                     e.preventDefault();
+                    if (isWeeklyProgrammeSaving) return false;
+
                     const $btn = $(this);
                     const $icon = $btn.find('i');
                     const date = $btn.data('date');
@@ -857,11 +874,14 @@
                     const $table = $btn.closest('table');
                     const colIndex = $btn.closest('td').index();
                     updateColumnTotals($table, colIndex, dayIndex, workName);
+                    updateWeeklyProgrammeSubmitState();
                 });
 
                 $('#btnBulkSaveNormal').off('click').on('click', function () {
-                    // Set flag to true so browser allows navigation away safely now
-                    isFormSubmitted = true;
+                    if (isWeeklyProgrammeSaving || !hasWeeklyProgrammeChanges()) return;
+
+                    isWeeklyProgrammeSaving = true;
+                    updateWeeklyProgrammeSubmitState();
                     bulkSaveTotals();
                 });
             }
@@ -902,6 +922,40 @@
         });
 
 
+        function hasWeeklyProgrammeChanges() {
+            return $('#contentNormal .workplan-toggle, #contentNormal .attendance-toggle').toArray().some(function (element) {
+                const $control = $(element);
+                const originalValue = $control.data('originalValue');
+                if (originalValue === undefined) return false;
+
+                const currentValue = $control.hasClass('workplan-toggle')
+                    ? String($control.data('code') || '').toLowerCase().trim()
+                    : String($control.data('leavetype') || 'valid').toLowerCase().trim();
+
+                return currentValue !== originalValue;
+            });
+        }
+
+        function updateWeeklyProgrammeSubmitState() {
+            $('#btnBulkSaveNormal').prop('disabled', isWeeklyProgrammeSaving || !hasWeeklyProgrammeChanges());
+        }
+
+        function captureWeeklyProgrammeBaseline() {
+            $('#contentNormal .workplan-toggle').each(function () {
+                $(this).data('originalValue', String($(this).data('code') || '').toLowerCase().trim());
+            });
+            $('#contentNormal .attendance-toggle').each(function () {
+                $(this).data('originalValue', String($(this).data('leavetype') || 'valid').toLowerCase().trim());
+            });
+            updateWeeklyProgrammeSubmitState();
+        }
+
+        function finishWeeklyProgrammeSave(saved) {
+            isWeeklyProgrammeSaving = false;
+            if (saved) captureWeeklyProgrammeBaseline();
+            else updateWeeklyProgrammeSubmitState();
+        }
+
         // ==========================================
         // RICH BULK DATA EXTRACTION & POSTING
         // ==========================================
@@ -925,8 +979,9 @@
 
                 if (!date) return;
 
-                if (!summaryDatesMap[date]) {
-                    summaryDatesMap[date] = {
+                const summaryKey = `${date}_${rptCode || ''}`;
+                if (!summaryDatesMap[summaryKey]) {
+                    summaryDatesMap[summaryKey] = {
                         Date: String(date),
                         CreatedBy: String(userId),
                         WorkDp: "0",
@@ -970,6 +1025,7 @@
             let totalPayloads = Object.values(summaryDatesMap);
 
             if (individualWorkPlans.length === 0 && individualAttendance.length === 0) {
+                finishWeeklyProgrammeSave(false);
                 swal.fire({ title: 'Warning!', text: 'No rows found to save.', icon: 'warning' });
                 return;
             }
@@ -1018,44 +1074,58 @@
                                             let totalRes = typeof totalResponse === 'string' ? JSON.parse(totalResponse) : totalResponse;
 
                                             if (totalRes.status === "00" || totalRes.Status === "00") {
+                                                finishWeeklyProgrammeSave(true);
                                                 swal.fire({ title: 'Success!', text: 'All plans, attendance, and totals saved successfully.', icon: 'success' });
                                             } else {
+                                                finishWeeklyProgrammeSave(false);
                                                 swal.fire({ title: 'Error!', text: 'Plans & Attendance saved, but total processing failed: ' + (totalRes.StatusDetail || totalRes), icon: 'error' });
                                             }
                                         },
                                         error: function () {
+                                            finishWeeklyProgrammeSave(false);
                                             swal.fire({ title: 'Network Error!', text: 'Failed updating totals summary.', icon: 'error' });
                                         }
                                     });
 
                                 } else {
+                                    finishWeeklyProgrammeSave(false);
                                     swal.fire({ title: 'Error!', text: 'Failed saving attendance: ' + (resAtt.StatusDetail || resAtt), icon: 'error' });
                                 }
                             },
                             error: function () {
+                                finishWeeklyProgrammeSave(false);
                                 swal.fire({ title: 'Network Error!', text: 'Failed sending bulk attendance updates.', icon: 'error' });
                             }
                         });
 
                     } else {
+                        finishWeeklyProgrammeSave(false);
                         swal.fire({ title: 'Error!', text: 'Failed updating work plans: ' + (resWp.StatusDetail || resWp), icon: 'error' });
                     }
                 },
                 error: function () {
+                    finishWeeklyProgrammeSave(false);
                     swal.fire({ title: 'Network Error!', text: 'Failed communicating work plan updates to the server.', icon: 'error' });
                 }
             });
         }
 
-        function listSection(kmuj, selectedSectionValue) {
+        function listSection(kmuj, selectedSectionValue, sectionSelector) {
+            if (!kmuj || kmuj === "Select KMUJ" || kmuj === "-0") {
+                return;
+            }
+
+            var $section = $(sectionSelector || '#section');
+
             $.ajax({
+
                 url: linkDepan + "Kmuj?Kmuj=" + encodeURIComponent(kmuj), 
                 dataType: "json",
                 beforeSend: function (request) {
                     request.setRequestHeader("Token", localStorage.getItem('main'));
                 },
                 success: function (data) {
-                    $("#section, #sectionEng").removeClass("is-invalid");
+                    $section.removeClass("is-invalid");
 
                     var auxArr = [];
                     auxArr.push("<option value='-0'>Select Section</option>");
@@ -1065,19 +1135,19 @@
                             auxArr.push("<option value='" + value.section_val + "'>" + value.section_name + "</option>");
                         });
 
-                        $('#section, #sectionEng').html('').append(auxArr.join(''));
+                        $section.html('').append(auxArr.join(''));
 
                         if (selectedSectionValue) {
-                            $('#section, #sectionEng').val(selectedSectionValue);
+                            $section.val(selectedSectionValue);
                         }
                     } else {
-                        $('#section, #sectionEng')
+                        $section
                             .html('<option value="-0">Select Section</option>')
                             .addClass("is-invalid")
                             .prop('disabled', true);
                     }
 
-                    $('#section').trigger('change').trigger('change.select2');
+                    $section.trigger('change').trigger('change.select2');
                 },
                 error: function (xhr) {
                     swarning();
@@ -1397,10 +1467,10 @@
                                     displayValue = "CE";
                                     leaveTypeTracking = "cs";
                                 } else if (leave === "ph") {
-                                    displayValue = "PH";
+                                    displayValue = "CU";
                                     leaveTypeTracking = "ph";
                                 } else if (leave === "rl") {
-                                    displayValue = "RL";
+                                    displayValue = "CG";
                                     leaveTypeTracking = "rl";
                                 } else if (leave === "ca") {
                                     displayValue = "CA";
@@ -1453,7 +1523,7 @@
                         { label: 'TOTAL YEARLY LEAVE', attKey: 'al', type: 'leave' },
                         { label: 'TOTAL SICK LEAVE', attKey: 'mc', type: 'leave' },
                         { label: 'TOTAL ABSENT', attKey: 'ab', type: 'leave' },
-                        { label: 'TOTAL CUTI EHSAN', attKey: 'cs', type: 'leave' },
+                        { label: 'TOTAL COMPASSIONATE LEAVE', attKey: 'cs', type: 'leave' },
                         { label: 'TOTAL PUBLIC HOLIDAY', attKey: 'ph', type: 'leave' },
                         { label: 'TOTAL REPLACEMENT LEAVE', attKey: 'rl', type: 'leave' }
                     ];
@@ -1503,6 +1573,7 @@
                         $(id).find('thead').html(theadHtml);
                         $(id).find('tbody').html(tbodyHtml);
                     });
+                    captureWeeklyProgrammeBaseline();
 
                     const whiteRowStylePatch = `
     <style id="forceWhiteTableLayout">
@@ -1806,11 +1877,12 @@
 
                                             let legendMergeRows = [];
                                             let infoLayoutData = [
-                                                { a: "C.E - Compassionate Leave", c: "PANDUAN WAKTU KERJA", d: "" },
-                                                { a: "C.T - Yearly Leave", c: "Isnin - Khamis", d: "(0700 - 1645)" },
-                                                { a: "T.H - Not Present", c: "Waktu Rehat", d: "(1200 - 1300)" },
+                                                { a: "CE - Compassionate Leave", c: "PANDUAN WAKTU KERJA", d: "" },
+                                                { a: "CT - Yearly Leave", c: "Isnin - Khamis", d: "(0700 - 1645)" },
+                                                { a: "TH - Not Present", c: "Waktu Rehat", d: "(1200 - 1300)" },
                                                 { a: "S - Sick", c: "Jumaat", d: "(0700 - 1300)" },
-                                                { a: "P.H - Public Holiday", c: "Perondaan Landasan, Off Day, Rehat Minggu, Cuti Umum dan Gantian", d: "(0700 - 1500)" }
+                                                { a: "CU - Public Holiday", c: "Perondaan Landasan, Off Day, Rehat Minggu, Cuti Umum dan Gantian", d: "(0700 - 1500)" },
+                                                { a: "CG - Replacement Leave", c: "", d: "" }
                                             ];
 
                                             infoLayoutData.forEach(info => {
