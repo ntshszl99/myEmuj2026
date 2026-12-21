@@ -330,90 +330,92 @@ namespace emujv2Api.Model
         public string UpdateVerifier(string verifiedBy, string rptCodes)
         {
             StringBuilder sqlStr = new StringBuilder();
-            DataTable recc = new DataTable();
             MsSql dbCon = new MsSql();
             string salah = "";
             CommonFunc conn = new CommonFunc();
             Dictionary<string, object> paramTmp = new Dictionary<string, object>();
 
-            if (string.IsNullOrEmpty(rptCodes))
+            if (string.IsNullOrWhiteSpace(verifiedBy))
+            {
+                return "Verifier user ID is required.";
+            }
+
+            string[] codesArray = (rptCodes ?? string.Empty)
+                .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(code => code.Trim())
+                .Where(code => code.Length > 0)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
+            if (codesArray.Length == 0)
             {
                 return "No report codes provided for verification.";
             }
 
-            string[] codesArray = rptCodes.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
             List<string> parameterNames = new List<string>();
-
-            paramTmp.Add("@VerifiedBy", !string.IsNullOrEmpty(verifiedBy) ? verifiedBy.Trim() : (object)DBNull.Value);
+            paramTmp.Add("@VerifiedBy", verifiedBy.Trim());
 
             for (int i = 0; i < codesArray.Length; i++)
             {
                 string paramName = "@RptCode" + i;
                 parameterNames.Add(paramName);
-                paramTmp.Add(paramName, codesArray[i].Trim());
+                paramTmp.Add(paramName, codesArray[i]);
             }
 
             sqlStr.Append(" UPDATE daily_form ");
             sqlStr.Append(" SET verified_by = @VerifiedBy, ");
             sqlStr.Append("     verified_at = GETDATE() ");
             sqlStr.Append($" WHERE rpt_code IN ({string.Join(", ", parameterNames)}) ");
+            sqlStr.Append("; IF @@ROWCOUNT = 0 THROW 50000, 'No matching reports were found to verify.', 1;");
 
-            recc = dbCon.ExecuteReader(sqlStr.ToString(), paramTmp, conn.emujConn, ref salah);
-
-            if (!string.IsNullOrEmpty(salah))
-            {
-                return salah;
-            }
-            else
-            {
-                return "0";
-            }
+            bool succeeded = dbCon.ExecuteNonQuery(sqlStr.ToString(), paramTmp, conn.emujConn, ref salah);
+            return succeeded ? "0" : (string.IsNullOrWhiteSpace(salah) ? "Failed to verify reports." : salah);
         }
 
 
         public string UpdateValidator(string validatedBy, string rptCodes)
         {
             StringBuilder sqlStr = new StringBuilder();
-            DataTable recc = new DataTable();
             MsSql dbCon = new MsSql();
             string salah = "";
             CommonFunc conn = new CommonFunc();
-            Dictionary<string, object> paramTmp = new Dictionary<string, object>(); 
+            Dictionary<string, object> paramTmp = new Dictionary<string, object>();
 
-            if (string.IsNullOrEmpty(rptCodes))
+            if (string.IsNullOrWhiteSpace(validatedBy))
+            {
+                return "Validator user ID is required.";
+            }
+
+            string[] codesArray = (rptCodes ?? string.Empty)
+                .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(code => code.Trim())
+                .Where(code => code.Length > 0)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
+            if (codesArray.Length == 0)
             {
                 return "No report codes provided for validation.";
             }
 
-            string[] codesArray = rptCodes.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
             List<string> parameterNames = new List<string>();
+            paramTmp.Add("@ValidatedBy", validatedBy.Trim());
 
-            // Bind the validator user ID parameter
-            paramTmp.Add("@ValidatedBy", !string.IsNullOrEmpty(validatedBy) ? validatedBy.Trim() : (object)DBNull.Value);
-
-            // Dynamically build parameters for the secure parameterized IN clause
             for (int i = 0; i < codesArray.Length; i++)
             {
                 string paramName = "@RptCode" + i;
                 parameterNames.Add(paramName);
-                paramTmp.Add(paramName, codesArray[i].Trim());
+                paramTmp.Add(paramName, codesArray[i]);
             }
 
             sqlStr.Append(" UPDATE daily_form ");
             sqlStr.Append(" SET validated_by = @ValidatedBy, ");
             sqlStr.Append("     validated_at = GETDATE() ");
             sqlStr.Append($" WHERE rpt_code IN ({string.Join(", ", parameterNames)}) ");
+            sqlStr.Append("; IF @@ROWCOUNT = 0 THROW 50000, 'No matching reports were found to validate.', 1;");
 
-            recc = dbCon.ExecuteReader(sqlStr.ToString(), paramTmp, conn.emujConn, ref salah);
-
-            if (!string.IsNullOrEmpty(salah))
-            {
-                return salah;
-            }
-            else
-            {
-                return "0"; // Success return flag matched with your frontend JavaScript
-            }
+            bool succeeded = dbCon.ExecuteNonQuery(sqlStr.ToString(), paramTmp, conn.emujConn, ref salah);
+            return succeeded ? "0" : (string.IsNullOrWhiteSpace(salah) ? "Failed to validate reports." : salah);
         }
 
 

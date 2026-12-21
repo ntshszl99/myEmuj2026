@@ -769,7 +769,7 @@
                 confirmButtonText: 'Yes, verify',
                 cancelButtonText: 'Cancel'
             }).then(function (result) {
-                if (!result.isConfirmed) return;
+                if (!result || (result.isConfirmed !== true && result.value !== true)) return;
 
                 $.ajax({
                     url: linkDepan + "UpdateVerifier",
@@ -817,7 +817,7 @@
                 confirmButtonText: 'Yes, validate',
                 cancelButtonText: 'Cancel'
             }).then(function (result) {
-                if (!result.isConfirmed) return;
+                if (!result || (result.isConfirmed !== true && result.value !== true)) return;
 
                 $.ajax({
                     url: linkDepan + "UpdateValidator",
